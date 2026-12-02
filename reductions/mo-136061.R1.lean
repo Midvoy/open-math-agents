@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_136061
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 
@@ -79,8 +80,81 @@ theorem centeredSupport {w : ℝ} {N : ℕ} {K : Set (ℝ × ℝ)} (hK : Admissi
   · intro j _ hj he
     simp [A, B, Nat.ne_of_gt hj, he]
 
+private theorem supportAt_pair {K : Set (ℝ × ℝ)} (hc : IsCompact K) (hn : K.Nonempty)
+    (o : ℝ × ℝ) (t s : ℝ) :
+    2 * Real.cos s * supportAt K o t ≤ supportAt K o (t+s) + supportAt K o (t-s) := by
+  let f := fun (u : ℝ) (p : ℝ × ℝ) =>
+    (p.1-o.1) * Real.cos u + (p.2-o.2) * Real.sin u
+  have contact (u : ℝ) : ∃ p ∈ K, f u p = supportAt K o u ∧
+      ∀ q ∈ K, f u q ≤ supportAt K o u := by
+    have cont : Continuous (f u) :=
+      ((continuous_fst.sub continuous_const).mul continuous_const).add
+        ((continuous_snd.sub continuous_const).mul continuous_const)
+    obtain ⟨p, hp, hm⟩ := hc.exists_isMaxOn hn cont.continuousOn
+    have greatest : IsGreatest (f u '' K) (f u p) := by
+      refine ⟨⟨p, hp, rfl⟩, ?_⟩
+      rintro _ ⟨q, hq, rfl⟩
+      exact isMaxOn_iff.mp hm q hq
+    change ∃ p ∈ K, f u p = sSup (f u '' K) ∧ ∀ q ∈ K, f u q ≤ sSup (f u '' K)
+    rw [greatest.csSup_eq]
+    exact ⟨p, hp, rfl, isMaxOn_iff.mp hm⟩
+  obtain ⟨p, hp, ht, _⟩ := contact t
+  obtain ⟨_, _, _, hplus⟩ := contact (t+s)
+  obtain ⟨_, _, _, hminus⟩ := contact (t-s)
+  calc
+    2 * Real.cos s * supportAt K o t = f (t+s) p + f (t-s) p := by
+      rw [← ht]
+      simp only [f, Real.cos_add, Real.cos_sub, Real.sin_add, Real.sin_sub]
+      ring
+    _ ≤ _ := add_le_add (hplus p hp) (hminus p hp)
+
+/-- Curvature of a finite support polynomial is nonnegative at every angle.
+The centered second difference uses one supporting point for both directions. -/
+theorem curvature_nonneg {K : Set (ℝ × ℝ)} (hc : IsCompact K) (hn : K.Nonempty)
+    (N : ℕ) (o : ℝ × ℝ) (a b : ℕ → ℝ)
+    (repr : ∀ t : ℝ, supportAt K o t = ∑ j ∈ Finset.range (N+1),
+      (a j * Real.cos ((j : ℝ)*t) + b j * Real.sin ((j : ℝ)*t))) (t : ℝ) :
+    0 ≤ ∑ j ∈ Finset.range (N+1), (1-(j : ℝ)^2) *
+      (a j * Real.cos ((j : ℝ)*t) + b j * Real.sin ((j : ℝ)*t)) := by
+  let term := fun (u : ℝ) (j : ℕ) => a j * Real.cos ((j : ℝ)*u) + b j * Real.sin ((j : ℝ)*u)
+  let F := fun x : ℝ => ∑ j ∈ Finset.range (N+1),
+    ((Real.sinc x)^2 - ((j : ℝ)*Real.sinc ((j : ℝ)*x))^2) * term t j
+  have cont : Continuous F := by
+    dsimp only [F]
+    fun_prop (disch := exact Real.continuous_sinc)
+  have double (y : ℝ) : Real.cos (2*y) = 1-2*(y*Real.sinc y)^2 := by
+    have hs : y * Real.sinc y = Real.sin y := by
+      by_cases hy : y = 0
+      · simp [hy]
+      · rw [Real.sinc_of_ne_zero hy]; field_simp
+    rw [hs, Real.cos_two_mul]
+    nlinarith [Real.sin_sq_add_cos_sq y]
+  have positive (x : ℝ) (hx : 0 < x) : 0 ≤ F x := by
+    have identity (j : ℕ) :
+        term (t+2*x) j + term (t-2*x) j - 2*Real.cos (2*x)*term t j =
+        (4*x^2) * (((Real.sinc x)^2 - ((j : ℝ)*Real.sinc ((j : ℝ)*x))^2) * term t j) := by
+      calc
+        _ = 2 * term t j * (Real.cos (2*((j : ℝ)*x)) - Real.cos (2*x)) := by
+          simp only [term, mul_add, mul_sub, Real.cos_add, Real.cos_sub, Real.sin_add,
+            Real.sin_sub, show (j : ℝ)*(2*x) = 2*((j : ℝ)*x) by ring]
+          ring
+        _ = _ := by rw [double, double]; ring
+    have summed := Finset.sum_congr (s₁ := Finset.range (N+1)) rfl (fun j _ => identity j)
+    simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum] at summed
+    have repr' (u : ℝ) : supportAt K o u = ∑ j ∈ Finset.range (N+1), term u j := repr u
+    rw [← repr', ← repr', ← repr'] at summed
+    have hp : 0 ≤ (4*x^2) * F x := by
+      rw [← summed]
+      exact sub_nonneg.mpr (supportAt_pair hc hn o t (2*x))
+    exact nonneg_of_mul_nonneg_right hp (by positivity : 0 < 4*x^2)
+  have lim : Filter.Tendsto F (nhdsWithin 0 (Set.Ioi 0)) (nhds (F 0)) :=
+    cont.continuousAt.continuousWithinAt
+  have h0 : 0 ≤ F 0 := ge_of_tendsto lim
+    (Filter.mem_of_superset self_mem_nhdsWithin (fun x hx => positive x hx))
+  simpa [F, term] using h0
+
 /-- Geometric step. For a centered support polynomial of a minimum-area body,
-the radius of curvature is nonnegative and the Fourier energy is maximal. -/
+the Fourier energy is maximal among nonnegative curvature polynomials. -/
 def H1 : Prop :=
   ∀ (w : ℝ) (N : ℕ),
     let feasible := fun (a b : ℕ → ℝ) =>
@@ -97,8 +171,6 @@ def H1 : Prop :=
           (a j * Real.cos ((j : ℝ) * t) + b j * Real.sin ((j : ℝ) * t))) →
         a 0 = w/2 → b 0 = 0 → a 1 = 0 → b 1 = 0 →
         (∀ j ≤ N, 0 < j → Even j → a j = 0 ∧ b j = 0) →
-        (∀ t : ℝ, 0 ≤ ∑ j ∈ Finset.range (N + 1), (1 - (j : ℝ)^2) *
-          (a j * Real.cos ((j : ℝ) * t) + b j * Real.sin ((j : ℝ) * t))) ∧
         ∀ A B, feasible A B → energy A B ≤ energy a b
 
 /-- Analytic step. Every maximizing coefficient vector has a single rotation
@@ -120,7 +192,8 @@ def H2 : Prop :=
 theorem main : H1 → H2 → type_of% @OMA.S_mo_136061.main := by
   intro geom phases w N K hw hK hmin
   obtain ⟨o, a, b, repr, ha0, hb0, ha1, hb1, even⟩ := centeredSupport hK
-  obtain ⟨curv, hmax⟩ := geom w N K hw hK hmin o a b repr ha0 hb0 ha1 hb1 even
+  have curv := curvature_nonneg hK.1 (hK.2.2.1.mono interior_subset) N o a b repr
+  have hmax := geom w N K hw hK hmin o a b repr ha0 hb0 ha1 hb1 even
   obtain ⟨φ, hφ⟩ := phases w N hw a b ⟨ha0,hb0,ha1,hb1,even,curv⟩ hmax
   refine ⟨o, φ, fun j => a j * Real.cos ((j : ℝ) * φ) +
     b j * Real.sin ((j : ℝ) * φ), ?_⟩

@@ -31,7 +31,8 @@ The existence of a real solution with strictly positive y_i and u_0 is
 certified by check_contact_bounds.py. In validated_root, a rational point c
 and a rational matrix C (rounded inverse of the Jacobian) define the map
 T(v) = v-C f(v). All arithmetic used to validate the box rounds outwards.
-On the closed box of radius r = 10^-18 about c the code verifies, row by row,
+On a closed box about c (radius r = 10^-18 for the original three blocks,
+10^-26 for the contact-deficit tests) the code verifies, row by row,
 
   |(C f(c))_i| + r Σ_j sup |(I-C Df)_ij| < r.
 
@@ -46,7 +47,7 @@ in [0,1] is g^(m)(ξ)/m! times the product of the node differences, with
 interior nodes repeated twice and the endpoint, if present, once.
 The signs cancel: g^(m) has sign (-1)^m and only an endpoint factor can
 be negative. Hence P(s) ≤ 1/√s. For the lower bound the code encloses P on
-2,048 closed subintervals of [0,1] and verifies P > 0 throughout. At x=0
+2,048 closed subintervals of [0,1], bisecting as needed to verify P > 0. At x=0
 one has F(0)=0, and F is odd. Thus |F| ≤ 1 everywhere on [-1,1].
 
 Full-space bound. Write p_i = y_i/Σy_i, λ = 1/Σy_i. Taking the scalar
@@ -89,7 +90,8 @@ already has degree 6m-3. Even degrees add no modes.
 Limit of this argument. For m = 5, n = 31 the same exact root enclosure
 gives a strictly negative pivot in the restricted cosine block. The sample
 bound above therefore fails to majorize λJ at degree 31. This is a failure
-of the certificate, not a nonsymmetric extremal body.
+of the certificate. The contact-deficit argument in contact-deficit.txt
+uses the individual contact losses and establishes symmetry through N=104.
 
 A bound that holds at every degree. For every minimizer K of width w and
 degree bound N, some line reflection σ satisfies

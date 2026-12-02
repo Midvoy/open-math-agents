@@ -1,7 +1,7 @@
 """Exact interval certificates for the Fourier version of MathOverflow 136061.
 
 Run with Python 3. No third-party packages or floating-point operations.
-Read contact-bounds.txt for the geometric inference and the scope of the result.
+Read contact-bounds.txt and contact-deficit.txt for the proofs and degree ranges.
 """
 
 from dataclasses import dataclass
@@ -67,18 +67,18 @@ def transpose(matrix):
     return list(zip(*matrix, strict=True))
 
 
-def inverse(matrix):
-    """Exact Gauss–Jordan inverse of a rational point matrix."""
+def preconditioner(matrix):
+    """A rational approximate inverse. The interval contraction verifies its use."""
     size = len(matrix)
     rows = [list(row) + [Fraction(i == j) for j in range(size)]
             for i, row in enumerate(matrix)]
     for j in range(size):
-        k = next(i for i in range(j, size) if rows[i][j])
+        k = max(range(j, size), key=lambda i: abs(rows[i][j]))
         rows[j], rows[k] = rows[k], rows[j]
-        rows[j] = [a / rows[j][j] for a in rows[j]]
+        rows[j] = [grid(a / rows[j][j]) for a in rows[j]]
         for i in range(size):
             if i != j:
-                rows[i] = [a - rows[i][j] * b for a, b in zip(rows[i], rows[j])]
+                rows[i] = [grid(a - rows[i][j] * b) for a, b in zip(rows[i], rows[j])]
     return [r[size:] for r in rows]
 
 
@@ -131,23 +131,25 @@ def grid(v):
     return Fraction(round(v * 10**34), 10**34)
 
 
-def validated_root(m, seeds, box_digits=18):
+def validated_root(m, seeds, box_digits=18, refinements=2):
     roots = [Fraction(s, 10**12) for s in seeds]
     nodes = ([1] if m % 2 else []) + roots
     e = [basis(x, m)[0] for x in nodes]
     w = weights(m)
     gram = [[sum(a*b/c for a,b,c in zip(x,y,w)) for y in e] for x in e]
-    y = [sum(row) for row in inverse(gram)]
+    y = [sum(row) for row in preconditioner(gram)]
     u = [dot(col,y)/c for col,c in zip(transpose(e), w)]
     center = list(map(grid, u + roots + y))
-    for _ in range(2):
+    for _ in range(refinements):
         f, j = equations(m, center)
+        if max(map(abs,f)) < Fraction(1,10**30):
+            break
         j = [[Fraction(v) for v in row] for row in j]
-        center = [grid(c-dot(row,f)) for c,row in zip(center,inverse(j))]
+        center = [grid(c-dot(row,f)) for c,row in zip(center,preconditioner(j))]
 
     f, j = equations(m, center)
     pre = [[interval(grid(v)) for v in row]
-           for row in inverse([[Fraction(v) for v in row] for row in j])]
+           for row in preconditioner([[Fraction(v) for v in row] for row in j])]
     radius = SCALE // 10**box_digits
     box = [interval(v) + Interval(-radius, radius) for v in center]
     _, jbox = equations(m, box)
@@ -162,14 +164,19 @@ def validated_root(m, seeds, box_digits=18):
 
 def positive_profile(u):
     """F(x)/x > 0 on 0 ≤ x ≤ 1, by subdivision in x²."""
-    for i in range(2048):
-        y = Interval(i*SCALE//2048, -(-((i+1)*SCALE)//2048))
+    pending = [Interval(i*SCALE//2048, -(-((i+1)*SCALE)//2048)) for i in range(2048)]
+    while pending:
+        y = pending.pop()
         a, b = 1, 4*y-3
         basis_odd = [a,b]
         while len(basis_odd) < len(u):
             a,b = b, 2*(2*y-1)*b-a
             basis_odd.append(b)
-        assert dot(basis_odd[:len(u)],u).lo > 0
+        enclosure = dot(basis_odd[:len(u)],u)
+        if enclosure.lo <= 0:
+            mid = (y.lo+y.hi)//2
+            assert enclosure.hi > 0 and y.lo < mid < y.hi, "positivity could not be certified"
+            pending.extend((Interval(y.lo, mid), Interval(mid, y.hi)))
 
 
 def sample_moments(m, n, roots, y):
@@ -271,17 +278,38 @@ def projection_lower_bound(u, y):
 def contact_moments(nodes, masses, n):
     out = [interval(0) for _ in range(2*n+1)]
     for x, mass in zip(nodes, masses, strict=True):
-        a, b = 1, x
+        x = interval(x)
+        mid = (x.lo+x.hi)//2
+        center = Interval(mid,mid)
+        radius = max(mid-x.lo,x.hi-mid)
+        a, b = interval(1), center
         for j in range(0,2*n+1,3):
-            out[j] += mass*a
-            a,b = b,2*x*b-a
+            # |T'_k(x)| ≤ k² on [-1,1]. Evaluate the recurrence at the center
+            # and enclose the change across the root box without dependency growth.
+            error = (j//3)**2 * radius
+            out[j] += mass*(a+Interval(-error,error))
+            a,b = b,2*center*b-a
     return out
 
 
-def deficit_certificate(m, seeds):
+def initial_nodes(m):
+    """Rational starting guesses from the unperturbed Chebyshev nodes."""
+    pi = pi_bounds().midpoint()
+    seeds = []
+    for k in range(1+m%2, m, 2):
+        angle = grid(pi*k/(2*(m+1)))
+        term = total = Fraction(1)
+        for i in range(1,22):
+            term = grid(-term*angle**2/((2*i-1)*2*i))
+            total += term
+        seeds.append(round(total*10**12))
+    return seeds
+
+
+def deficit_certificate(m):
     """Control the quadratic form on the near-optimal slice using contact losses."""
     n = 6*m+1
-    u, roots, y = validated_root(m,seeds,box_digits=26)
+    u, roots, y = validated_root(m,initial_nodes(m),box_digits=26,refinements=9)
     assert all(0 < x.lo <= x.hi < SCALE for x in roots)
     assert all(a.lo > b.hi for a,b in zip(roots,roots[1:]))
     assert u[0].lo > 0 and all(mass.lo > 0 for mass in y)
@@ -342,7 +370,12 @@ if __name__ == "__main__":
     check(3, [702677932855], 19)
     check(4, [950148628578,582895077796], 25)
     check(5, [863975884936,495293041534], 29, 31)
-    deficit_certificate(5, [863975884936,495293041534])
-    deficit_certificate(6, [974552274416,779073075182,429565532932])
-    deficit_certificate(7, [922895045228,704009799037,378790515125])
-    deficit_certificate(8, [984621498939,864526851228,639586411361,338528802759])
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--last-block", type=int, default=17,
+                        help="highest m to test (block m covers 6m-3 through 6m+2)")
+    options = parser.parse_args()
+    if options.last_block < 5:
+        parser.error("--last-block must be at least 5")
+    for m in range(5, options.last_block+1):
+        deficit_certificate(m)

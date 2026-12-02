@@ -1,0 +1,144 @@
+Reflection symmetry beyond degree 30 in MathOverflow 136061
+
+Notation. Use the normalized radius q and energy J from contact-bounds.txt.
+Write <f,g>_W for the bilinear form with weights W_j=8/(j²−1) at positive
+odd j≥3; J(f)=<f,f>_W. A Fourier coefficient pair is normalized by 1/π
+times the corresponding integral over a full period. Rotate a competitor q
+so its third coefficient is real and nonnegative. Let s(θ)=sgn(cos(3θ)).
+The value assigned to s at its finitely many zeros is immaterial. All
+integrals below run over a full period unless indicated otherwise.
+
+1. An estimate that applies to every degree
+
+Put v=s-q and δ=4/π-a_3(q). Then δ=(1/π)∫|cos(3θ)| |v|, because |q|≤1.
+Both first coefficients of v and its third sine coefficient vanish. If
+j=6l±1, subtract (-1)^l exp(±iθ) when taking its jth coefficient:
+  |exp(i6lθ)-(-1)^l| ≤ l |exp(i6θ)+1| = 2l |cos(3θ)|.
+For j=6l+3 subtract (-1)^l exp(i3θ), whose pairing with v has absolute
+value δ. Thus the length of the jth coefficient pair of v is at most
+round(j/3) δ for every positive odd j≥3.
+
+Since |v|≤2, if M=∫|v|/π, Parseval gives Σ_j(a_j(v)²+b_j(v)²) ≤ 2M.
+For fixed M the smallest possible δ is obtained by filling, at density 2,
+the angles nearest the zeros of cos(3θ). This follows by comparing the
+integral before and after subtracting the level defining this sublevel set.
+Equivalently M=8h/π and δ≥8(1−cos h)/π, 0≤h≤π/2. Integrating
+sin t≥2t/π gives δ≥M²/8. Hence the total squared coefficient budget is
+at most √(32δ). To bound J(v) assign this budget in order of decreasing
+W_j, stopping each time at the cap round(j/3)²δ². The verification script
+does this with rational upper bounds, charging any remaining tail at its
+largest possible weight. Call this upper bound G(δ).
+
+For the square wave, J(s)=32√3/π−16 by the area of the Reuleaux triangle.
+The function g with Fourier coefficients W_j times those of s solves
+g+g''=-8s. On |θ|≤π/6 it is 8(cos θ/cos(π/6)−1), extended by evenness
+and antiperiodicity with shift π/3. The extended function is C¹, solves
+the equation piecewise and has no first harmonic. With c=cos(π/6), its
+ratio to cos(3θ) on this sector is 2/[c cos θ (cos θ+c)], hence is at
+least g₀=8(2/√3−1). It follows that <s,v>_W ≥ g₀ δ. Consequently
+
+  2g₀ δ ≤ J(s)−J(q)+J(v).
+
+For any candidate u with J(q)≥J(u), any prior bound δ≤U can therefore be
+improved to δ≤[J(s)−J(u)+G(U)]/(2g₀). An initial bound follows from
+J(q)≤a_3(q)²+(2−a_3(q)²)/3 by Parseval and W_j≤1/3 for j≥5.
+
+2. The new finite-degree certificate
+
+Construct the candidate u, its positive contact orbits and probability
+weights as in contact-bounds.txt. Here u denotes the trigonometric
+polynomial, with coefficients u_d at frequencies 3d. Work only with its
+positive contacts; an antipodal negative contact gives the same squared
+value and squared derivative. A non-endpoint orbit has six positive
+contacts and the endpoint orbit has three. Write p_i for the probability
+of an individual contact θ_i, and λ=1/J(u). The node equations imply
+  L(f) := Σ p_i f(θ_i) = λ<u,f>_W
+for every polynomial in the frequency space. The identity also holds for
+nonsymmetric competitors: summing the three rotations removes frequencies
+not divisible by 3, and reflection removes all sines. At these contacts
+u=1, u'=0. As before, B(f)=Σ p_i[f(θ_i)²+f'(θ_i)²/n²], so B(q)≤1 for
+a feasible q. Throughout, the sine coefficient at frequency 3 is zero.
+
+Set x=L(q), d₀=1−x and v₀=q−xu. Then L(v₀)=0 and both λJ and B split
+orthogonally into the u component and its complement. A lower bound on x
+comes from section 1 applied to q:
+  x ≥ λ[<u,s>_W − δ Σ_d d W_(3d)|u_d|].
+This is computed in projection_lower_bound.
+
+Define β=9/10, γ=3m²/7, α_i=p_i²/(1−2p_i), and M=1+Σα_i. All α_i are
+positive. The matrix test establishes on the complementary space that
+  λJ(v₀) ≤ β B(v₀) + γ Σ α_i v₀(θ_i)².                       (1)
+To check it, let z have no third coefficients and put v₀=z−L(z)u.
+Every vector in the complement is obtained this way since u has nonzero
+third cosine coefficient. In z-coordinates the left-subtracted right side
+is βB(z)−λJ(z)+(1−β)L(z)²+γΣα_i(z(θ_i)−L(z))². Its cosine and sine
+blocks are computed from the orbit moments and certified positive definite
+by interval symmetric elimination. This is a different matrix from the
+one that failed at degree 31.
+
+For d₀>0 the numbers p_i[1−q(θ_i)]/d₀ are nonnegative and sum to 1.
+Thus (v₀(θ_i)/d₀)_i is a convex combination of the vectors 1−e_j/p_j.
+Every one of these vectors has squared α-weighted norm exactly M, since
+α_j(1/p_j²−2/p_j)=1. Convexity therefore gives Σα_i v₀(θ_i)² ≤ M d₀².
+The same bound holds if d₀=0, in which case all positive contacts saturate.
+Combining this with (1) gives
+  λ J(q) ≤ x² + β(1−x²) + γ M(1−x)².
+The exact scalar check is 1+x_min > [γM/(1−β)](1−x_min).
+Consequently J(q)<J(u) if x<1 and J(q)≥J(u) was assumed. If x=1,
+B(v₀)≤0 and the contact deviations vanish, so (1) forces J(v₀)=0.
+Thus every maximizing q equals u in the chosen frame. Reconstructing
+the support function gives a reflection axis. The upper degree in each
+certified block is n+1, since even positive modes are excluded by width.
+
+3. An all-degree consequence independent of the finite matrix tests
+
+The coefficient and budget bounds in section 1 imply J(s−q)=O(δ^(3/2))
+as δ→0. Indeed at j≤δ^(-1/2) each weighted cap is O(δ²); the remaining
+energy is O(δ) times the total budget O(√δ). For minimizers of increasing
+degree, δ→0 uniformly: the comparison and Groemer estimate in
+contact-bounds.txt put the bodies within O(w/N) of a congruent Reuleaux
+triangle. Support functions differ by at most this amount in the same
+frame; translation changes only the first harmonic, and rotation leaves
+the third amplitude unchanged. The third harmonic of q is -16/w times
+that of the support function. Thus its amplitude tends to 4/π.
+The area comparison there gives J(s)−J(q)=O(N^-2), so the inequality
+in section 1 gives δ=O(N^-2), and then J(s−q)=O(N^-3).
+
+There is also a support-function estimate without logarithmic loss. The
+periodic convolution kernel for reconstructing the centered support from
+q has the odd Fourier multipliers 1/(1−j²) for odd |j|≥3, zero elsewhere.
+It is Lipschitz: up to an absolutely convergent, termwise differentiable
+remainder (coefficients O(j^-4)), its coefficients are -1/j² restricted
+to odd |j|≥3. The periodic Bernoulli quadratic has coefficients proportional
+to 1/j² for j≠0. Taking its antipodal odd part and removing the first
+harmonic preserves Lipschitz continuity. Each translate of the resulting
+kernel has the same bounded sup norm and Lipschitz constant.
+
+At the three points π/6, π/2, 5π/6 interpolate the translated kernel by
+a linear combination of cos θ, sin θ and sin(3θ). Their value matrix
+has rows (√3/2,1/2,1), (0,1,−1), (−√3/2,1/2,1) and is invertible.
+The interpolation coefficients are uniformly bounded. Antiperiodicity
+extends the matching to all six zeros of cos(3θ). The remainder is
+bounded by a uniform constant times |cos(3θ)| by its Lipschitz bound and
+the distance to the nearest zero. All three interpolating functions have
+zero pairing with v=s−q. Thus every translate of the kernel has pairing
+with v bounded by O(δ). After centering and choosing the third phase, the
+support function differs uniformly from that of a width-w Reuleaux triangle
+by O(wδ)=O(w/N²). Reflection in any axis of this triangle consequently
+moves K by O(w/N²) in Hausdorff distance.
+
+This upper rate for distance to a triangle is sharp in order. At each zero
+of cos(3θ), choose the side whose square-wave sign is opposite to q there.
+On a one-sided interval of length 1/(2N), Bernstein's derivative bound
+|q'|≤N gives |s−q|≥1/2. These six intervals are disjoint for N≥1, and
+|cos(3θ)|≥6|θ−θ₀|/π there. Hence δ≥9/(4π²N²). For large N the bound
+2g₀δ−O(δ^(3/2)) gives an area gap at least a constant times w²/N².
+For any width-w Reuleaux triangle within Hausdorff distance h, Steiner's
+formula gives an area gap at most πwh+πh². This gives the matching lower
+bound on the distance to every such triangle. It does not give a positive
+lower bound on the distance to a body's own reflection.
+
+The finite matrix and root certificates establish exact symmetry only for
+the degrees actually checked. The asymptotic estimates apply to every
+minimizer without assuming any discrete threefold or reflection symmetry.
+Exact symmetry for all remaining finite degrees requires a further argument.
