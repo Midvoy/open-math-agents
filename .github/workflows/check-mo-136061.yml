@@ -1,0 +1,48 @@
+name: Check MO 136061
+on:
+  push:
+    branches: [verify/mo-136061]
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/check.sh
+            /tools/lint.py
+            /data/catalog.json
+            /data/extra.json
+            /data/extra2.json
+            /data/extra3.json.gz
+            /data/placeholders.json
+            /statements/mo-136061.lean
+      - uses: actions/checkout@v4
+        with:
+          repository: google-deepmind/formal-conjectures
+          ref: 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+          path: .oma/formal-conjectures
+          persist-credentials: false
+      - name: Install Lean and fetch the pinned Mathlib modules
+        working-directory: .oma/formal-conjectures
+        run: |
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lean --version
+          lake exe cache get Mathlib.Analysis.Convex.Basic Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+      - name: Run the upstream statement checker
+        run: |
+          rc=0
+          bash tools/check.sh statements/mo-136061.lean verdict.json || rc=$?
+          cat verdict.json
+          test "$rc" -eq 0
+          python3 -c "import json; assert json.load(open('verdict.json'))['verdict'] == 'accepted'"
