@@ -91,10 +91,48 @@ gives a strictly negative pivot in the restricted cosine block. The sample
 bound above therefore fails to majorize λJ at degree 31. This is a failure
 of the certificate, not a nonsymmetric extremal body.
 
+A bound that holds at every degree. For every minimizer K of width w and
+degree bound N, some line reflection σ satisfies
+
+  d_H(K,σK) ≤ 2w √[(90π/16)(1-cos(π/(N+2)))].
+
+To see this, take the normalized curvature q_T of a width-w Reuleaux
+triangle T. Its values on the six alternating normal sectors are ±1 a.e.
+(on each circular arc the radius is w, and at each corner the radii are
+zero over its normal cone). Hence only odd multiples of 3 occur. Parseval
+gives Σ(a_j²+b_j²) = 2. The area formula above also holds for T: its
+support function is C¹ with bounded weak second derivative, so integration
+by parts and Parseval apply, or equivalently one can smooth by rotation.
+
+Use the unit vector u_l = √(2/(N+2)) sin((l+1)π/(N+2)) for 0 ≤ l ≤ N,
+extended by zero to all integer indices. Convolve q_T with the positive
+kernel |Σ u_l exp(ilθ)|², with normalized circle measure. Its Fourier
+multipliers c_j = Σ_l u_l u_(l+j) are nonnegative and vanish for j>N.
+The convolution is feasible since it preserves the sup-norm bound, the
+missing low modes and the antipodal identity. Its constant-width body's
+area bounds the minimum from above.
+
+For the bilateral shift S, 1-c_j = ||u-S^j u||²/2 ≤ j²(1-c_1).
+The sine addition formula, including the zero boundary values at -1 and
+N+1, gives c_1 = cos(π/(N+2)). Hence 1-c_j² ≤ 2j²(1-c_1).
+Since j²/(j²-1) ≤ 9/8 for j≥3, the energy lost in filtering q_T is at
+most 36(1-c_1). Therefore
+
+  0 ≤ Area(K)-Area(T) ≤ (9πw²/16)(1-cos(π/(N+2))).
+
+Groemer's stability theorem for the Blaschke–Lebesgue inequality now gives
+a congruent Reuleaux triangle T' within √[10(Area(K)-Area(T))] in Hausdorff
+distance. Reflect about any symmetry axis of T' and apply the triangle
+inequality to obtain the asserted estimate. This yields O(w/N) approximate
+reflection symmetry uniformly over all minimizers. It leaves open whether
+the reflection defect is identically zero for each finite N.
+
 Supporting references
 Bayen and Henrion, support and area formulas
 https://helper.ipam.ucla.edu/publications/opws1/opws1_9356.pdf
 Totik, pointwise inequality for real trigonometric polynomials
 https://www.math.u-szeged.hu/pot/6Videnskii.pdf
+Groemer, stability of constant-width domains, Theorem 1(a) and Corollary 1
+https://doi.org/10.4153/CMB-1988-048-3
 Original question
 https://mathoverflow.net/questions/136061
