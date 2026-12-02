@@ -1,0 +1,23 @@
+name: Verify the finite Fourier certificate
+on:
+  push:
+    branches: [verify/fourier-136061]
+permissions:
+  contents: read
+jobs:
+  certificate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /verification/FourierCertificate.lean
+      - name: Check with Lean 4.33.1
+        run: |
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan.sh"
+          sh "$RUNNER_TEMP/elan.sh" -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean +leanprover/lean4:v4.33.1 --version
+          lean +leanprover/lean4:v4.33.1 verification/FourierCertificate.lean
