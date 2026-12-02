@@ -1,0 +1,100 @@
+Reflection symmetry in the finite Fourier problem for 15 ≤ N ≤ 30
+
+Setting. For a planar convex body of width w > 0, translate away the first
+harmonic of its support function h. Set q = 2(h+h'')/w - 1. Then q contains
+only odd frequencies 3 through N and |q| ≤ 1. Conversely every such q
+gives a body, by solving for the nonconstant coefficients of h by division
+by 1-j². The constant is w/2. The curve h n + h' n' has h as its support
+function, since the derivative of its projection onto n(θ) has the sign
+of sin(θ-t). Integrating h(h+h'')/2 gives
+
+  Area = πw²/4 - (πw²/64) J(q),
+  J(q) = Σ 8(a_j² + b_j²)/(j²-1).
+
+Thus a proof must control all bounded q, including nonsymmetric ones.
+The special cases below use a symmetric polynomial to attain an upper
+bound valid in that full space. One may rotate any q to set b_3 = 0.
+
+Candidate and stationarity. Take m = 3, 4 or 5 and put d_j = 2j+1 for
+0 ≤ j < m. Write F(x) = Σ u_j T_{d_j}(x), with T_j the Chebyshev polynomial,
+and q*(θ) = F(cos(3θ)). Set W_j = 8/((3d_j)²-1).
+Use k = floor(m/2) distinct contact nodes in (0,1), together with the fixed
+node 1 when m is odd. Solve for u, the k free nodes, and a weight y_i for
+each node by the following square system. The endpoint carries no derivative
+condition.
+
+  F(x_i) = 1,                 at every node,
+  F'(x_i) = 0,                at every interior node,
+  W_j u_j = Σ_i y_i T_{d_j}(x_i),   for all j.
+
+The existence of a real solution with strictly positive y_i and u_0 is
+certified by check_contact_bounds.py. In validated_root, a rational point c
+and a rational matrix C (rounded inverse of the Jacobian) define the map
+T(v) = v-C f(v). All arithmetic used to validate the box rounds outwards.
+On the closed box of radius r = 10^-18 about c the code verifies, row by row,
+
+  |(C f(c))_i| + r Σ_j sup |(I-C Df)_ij| < r.
+
+This gives both a contraction and a self-map. The fixed point is a zero
+of f since the same norm bound implies C Df is invertible. Rounding the
+initial guesses or preconditioner does not enter the validity of this test.
+
+Feasibility. On [0,1], F(x) = xP(x²), with deg P ≤ m-1. At each interior
+node squared, P agrees to first order with g(s) = 1/√s. If 1 is a node,
+P(1) = g(1) also holds. The Hermite interpolation remainder at any s > 0
+in [0,1] is g^(m)(ξ)/m! times the product of the node differences, with
+interior nodes repeated twice and the endpoint, if present, once.
+The signs cancel: g^(m) has sign (-1)^m and only an endpoint factor can
+be negative. Hence P(s) ≤ 1/√s. For the lower bound the code encloses P on
+2,048 closed subintervals of [0,1] and verifies P > 0 throughout. At x=0
+one has F(0)=0, and F is odd. Thus |F| ≤ 1 everywhere on [-1,1].
+
+Full-space bound. Write p_i = y_i/Σy_i, λ = 1/Σy_i. Taking the scalar
+product of the stationarity equations with u gives J(q*) = Σy_i = 1/λ.
+Choose n = 19, 25 or 29 for m = 3, 4 or 5 respectively. Form a probability
+measure by giving mass p_i/12 to each angle
+
+  θ = (± arccos(x_i) + lπ)/3,    l = 0, …, 5,
+
+counting repetitions. Let B(q) be the average of q²+(q'/n)² against this
+measure for polynomials of degree at most n. The pointwise Bernstein–Szegő
+inequality gives B(q) ≤ 1 whenever |q| ≤ 1.
+Let L_k be the average of cos(kθ). It vanishes unless 6 divides k; in that
+case L_k = Σ p_i T_{k/6}(2x_i²-1). All sine moments vanish. The cosine and
+sine blocks of B therefore have entries
+
+  [(1+ij/n²)L_|i-j| ± (1-ij/n²)L_(i+j)]/2,
+
+with the plus sign for cosines and the minus sign for sines.
+
+The difference B-λJ annihilates q*. At every sample point, q* = (-1)^l and
+its derivative vanishes, including at the endpoint orbit. Pairing with a
+cosine of frequency divisible by three therefore gives Σ p_i T_{j/3}(x_i).
+For all other allowed cosine frequencies the pairing vanishes by summing
+over l. The stationarity equations give exactly the same pairings with λJ;
+the sine pairings vanish by reflection.
+
+For each of the three bounds, pivot_signs deletes frequency 3 from the
+two blocks of B-λJ and performs symmetric elimination with outward-rounded
+intervals. Every diagonal pivot is strictly positive. Thus both restricted
+blocks are positive definite. The sine coefficient b_3 was set to zero by
+rotation. Since u_0 > 0, subtracting a multiple of q* makes the cosine
+coefficient a_3 vanish without changing the difference form. This proves
+B ≥ λJ and shows its nullspace on this slice is the span of q*. Equality
+in J ≤ 1/λ forces q = ±q* in the rotated coordinates. Reconstructing h
+preserves evenness in this frame, which gives a reflection axis for the body.
+The test used the largest odd frequency n in each range; its extremizer
+already has degree 6m-3. Even degrees add no modes.
+
+Limit of this argument. For m = 5, n = 31 the same exact root enclosure
+gives a strictly negative pivot in the restricted cosine block. The sample
+bound above therefore fails to majorize λJ at degree 31. This is a failure
+of the certificate, not a nonsymmetric extremal body.
+
+Supporting references
+Bayen and Henrion, support and area formulas
+https://helper.ipam.ucla.edu/publications/opws1/opws1_9356.pdf
+Totik, pointwise inequality for real trigonometric polynomials
+https://www.math.u-szeged.hu/pot/6Videnskii.pdf
+Original question
+https://mathoverflow.net/questions/136061

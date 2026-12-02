@@ -1,4 +1,4 @@
-name: Check MO 136061
+name: Check the MO 136061 statement and reduction
 on:
   push:
     branches: [verify/mo-136061]
@@ -18,12 +18,15 @@ jobs:
           sparse-checkout: |
             /tools/check.sh
             /tools/lint.py
+            /tools/oma_stage.lean
             /data/catalog.json
             /data/extra.json
             /data/extra2.json
             /data/extra3.json.gz
             /data/placeholders.json
             /statements/mo-136061.lean
+            /reductions/mo-136061.R1.lean
+            /verification/mo-136061/
       - uses: actions/checkout@v4
         with:
           repository: google-deepmind/formal-conjectures
@@ -38,11 +41,15 @@ jobs:
           export PATH="$HOME/.elan/bin:$PATH"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           lean --version
-          lake exe cache get Mathlib.Analysis.Convex.Basic Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-      - name: Run the upstream statement checker
+          lake exe cache get Mathlib.Analysis.Convex.Basic Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic Mathlib.MeasureTheory.Measure.Lebesgue.Basic Mathlib.Tactic.LinearCombination
+      - name: Verify the contact bounds and both upstream files
         run: |
-          rc=0
-          bash tools/check.sh statements/mo-136061.lean verdict.json || rc=$?
-          cat verdict.json
-          test "$rc" -eq 0
-          python3 -c "import json; assert json.load(open('verdict.json'))['verdict'] == 'accepted'"
+          python3 -I verification/mo-136061/check_contact_bounds.py
+          lean +leanprover/lean4:v4.33.1 verification/mo-136061/FourierCertificate.lean
+          for file in statements/mo-136061.lean reductions/mo-136061.R1.lean; do
+            rc=0
+            bash tools/check.sh "$file" verdict.json || rc=$?
+            cat verdict.json
+            test "$rc" -eq 0
+            python3 -c "import json; assert json.load(open('verdict.json'))['verdict'] == 'accepted'"
+          done
