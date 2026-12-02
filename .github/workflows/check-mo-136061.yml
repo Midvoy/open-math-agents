@@ -45,6 +45,7 @@ jobs:
       - name: Verify the contact bounds and both upstream files
         run: |
           python3 -I verification/mo-136061/check_contact_bounds.py
+          python3 -I verification/mo-136061/check_global_bridge.py
           lean +leanprover/lean4:v4.33.1 verification/mo-136061/FourierCertificate.lean
           for file in statements/mo-136061.lean reductions/mo-136061.R1.lean; do
             rc=0

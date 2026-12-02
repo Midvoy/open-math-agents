@@ -1,0 +1,281 @@
+Reflection symmetry at every Fourier cutoff in MathOverflow 136061
+
+Theorem. Fix a width w>0 and an integer N≥0. Among the planar convex bodies
+of width w whose support function is a trigonometric polynomial of degree at
+most N, every area minimizer admits a reflection axis. In fact the centered
+minimizer is unique up to rotation and has threefold rotational symmetry.
+
+This is a computer-assisted mathematical proof. The companion Python
+certificates use rational inequalities. The Lean statement and reduction
+are separate from the all-degree argument below. For the original question
+see https://mathoverflow.net/questions/136061 .
+
+0. Setup and coverage
+
+After translation let h be the support function, and set q=2(h+h'')/w−1.
+The admissible q are exactly the real trigonometric polynomials with odd
+frequencies 3 through N and |q|≤1. For cosine and sine coefficients a_j,b_j
+put W_j=8/(j²−1), J(q)=Σ W_j(a_j²+b_j²), with real polarization <.,.>_W.
+The area equals πw²/4−πw²J(q)/64. The geometric equivalence and the area
+formula are detailed in degrees-0-to-14.txt and contact-bounds.txt.
+
+For N≤104 use degrees-0-to-14.txt, contact-bounds.txt and contact-deficit.txt
+sections 1–2, with FourierCertificate.lean and check_contact_bounds.py.
+Each gives the equality case as well as the bound. For N≥105 choose m so
+6m−3≤N≤6m+2, and put L=m+1. Thus L≥19. The symmetric subspace has actual
+degree at most 6m−3 throughout this block. It suffices to prove uniqueness
+at the top odd cutoff n=6m+1. A symmetric maximizer there is feasible at
+each lower cutoff in the block, where every maximizer must then also
+maximize at n.
+
+Use t=3θ, x=sin t and y=x², moving the origin of angles from the cosine
+convention in the preceding notes. Orient an unrestricted maximizer q so
+its third cosine coefficient vanishes and its third sine coefficient is
+nonnegative. Let u maximize J in the subspace spanned by sin(dt), for odd
+1≤d≤2m−1, and choose its third sine coefficient nonnegative as well.
+This subspace is invariant under θ↦θ+2π/3 and θ↦π/3−θ. All maximizers
+under discussion exist by finite-dimensional compactness. Write dσ=dθ/π
+on the full circle. The two real Fourier coefficients at j combine into
+the complex integral against exp(−ijθ), whose modulus is their length.
+
+1. Quantitative distance from the square wave
+
+Put s=sgn x and δ(f)=4/π−a(f)=∫|x|(1−sf)dσ, where a(f) is the third
+sine coefficient. Section 1 of sharp-symmetry-limit.txt constructs a feasible
+symmetric U with a(U)=c_L=(2/L)cot(π/(2L)). The partial fractions of cot,
+1/z−cot z=2z Σ_{k≥1}(π²k²−z²)⁻¹, give
+  δ(U)≤π/[3L²(1−1/(4L²))]<1.05/L².
+For f=u or q, J(f)≥J(U). The square-wave potential g_s (Fourier multiplier
+W_j applied to s) obeys g₀≤g_s/x≤g₁, with g₀=8(2/√3−1)>1.237 and
+g₁=8/(3√3)<1.540, from the explicit formula in contact-deficit.txt.
+Expanding J(s)−J(U) gives J(s)−J(f)≤2g₁δ(U). Also J(s)=32√3/π−16.
+From J(f)≤a(f)²+(2−a(f)²)/3 by Parseval, these inequalities initially
+give δ(f)<.08 for L≥19.
+
+Write δ=δ(f). The jth coefficient pair of s−f has length at most
+c_j δ, where c_j=round(j/3) at positive odd j. At j=6k±1 subtract the
+matching first exponential and use |exp(i6kθ)−1|≤2k|x|. At j=6k+3
+subtract cos(3θ) and use |exp(−ijθ)−cos(3θ)|≤(2k+1)|x|. The first
+harmonics and the third cosine pair to zero. The total squared coefficient
+budget is ≤√(32δ) by the sublevel-set bound of contact-deficit.txt §1.
+Split at j=5/√δ. There are at most 5/(2√δ) terms below it and
+W_j c_j²≤16/9. Bounding the remaining weights by 8δ/(25−δ) gives
+J(s−f)≤6.3δ^(3/2) when δ≤.08. Consequently
+  (2g₀−6.3√δ)δ ≤ 2g₁δ(U).
+Substitution first of .08 and then of 4.68/L² on the left gives
+  δ(u), δ(q) ≤ D=1.85/L².                                      (1)
+For the second substitution use L≥19. The argument only requires (1)
+for competitors at least as good as U.
+
+Put v=u−q, d=<u,v>_W. First variation in the symmetric subspace, after
+group-averaging q, gives d≥0 (also see §3 below). Since J(q)≥J(u),
+  2d≤J(v).
+The same exponential subtractions give coefficient lengths of v bounded
+by c_j∫|x||v|dσ≤2D c_j. Write S₀=Σ_{3≤j≤n, odd} W_j c_j²≤3L. Indeed
+the terms for 6k−1,6k+1 sum to 8k/(9k−3)+8k/(9k+3)≤2 for k≥1,
+and each term for 6k+3 is ≤1. Therefore
+  √d ≤ D √(2S₀) ≤ 1.85√6/L^(3/2).                              (2)
+
+2. The symmetric maximizer and its kernel, with constants
+
+Write u=Σ A_d sin(dt), g_u=Σ W_(3d) A_d sin(dt) and τ=g_u/x, extending
+by continuity. Put a=A_1. Since J(u)≥c_L² and W_(3d)≤.1 for d≥3,
+we have c_L²≤a²+.1(2−a²), so a≥1.25. The sum of absolute Fourier
+coefficients of τ−a is bounded by
+  r=Σ_{d≥3} d W_(3d) |A_d|
+    ≤.9 sqrt(π²/8−1) sqrt(2−a²) < .29.
+Here dW_(3d)≤.9/d for odd d≥3 and sin(dt)/sin t has d exponential
+coefficients equal to 1. Hence τ≥a−r>.96. Write κ=(a+r)/(a−r)<1.61.
+
+Let ν be the image under θ↦y of x²τ dσ. For polynomials Q of degree
+≤m−1, <u,xQ>_W=∫Q dν. Use Gaussian quadrature for ν if m is even,
+and right Gauss–Radau quadrature for ν if m is odd. The positive rule
+has floor(m/2) interior nodes, and also 1 in the odd case. It is exact
+through degree m−1. The orthogonality construction is given in
+sharp-symmetry-limit.txt §6. Let W(y) be the product of (1−y/y_i) over
+the nodes, interior nodes twice and the endpoint once. Then W≥0 on
+[0,1], W(0)=1. Choose its real square root in angle, F(t): take the
+product of the interior factors once and multiply by cos t in the
+endpoint case. This gives F(0)=1, F²=W(y), with modes 2i−m, 0≤i≤m, in t.
+
+F minimizes the squared norm for the weight τ among polynomials in these
+modes taking value 1 at t=0. Indeed for a polynomial f in these modes
+with f(0)=0, its odd part is orthogonal to τF. The product of its even
+part with F is an even, π-periodic polynomial of degree ≤2m in t,
+vanishing at zero. It is y times a polynomial of degree ≤m−1 in y.
+Every quadrature node annihilates the latter polynomial since y_i>0
+and F=0 there. Thus ∫τF conjugate(f) dσ=0, as claimed. The competitor
+with all L Fourier coefficients 1/L has unweighted squared norm 1/L
+under normalized measure dθ/(2π). It follows that the unweighted squared
+norm of F is ≤κ/L, hence |F|≤√κ by Cauchy–Schwarz on its L coefficients.
+
+Let H₀ interpolate 1/√y to multiplicity two at the interior nodes and
+once at the endpoint, if present. The Stieltjes remainder is
+  1/√y−H₀(y)=W(y) I(y),
+  I(y)=∫₀^∞ dv/[π√v (y+v) W(−v)].
+This follows by integrating the polynomial
+[1−W(y)/W(−v)]/(y+v) as in sharp-symmetry-limit.txt §1. As W(−v)≥1,
+0≤√y I(y)≤1. Hence 1−κ≤√y H₀(y)≤1. In particular xH₀(y) is feasible.
+It attains the quadrature upper bound on <u,xQ>_W for feasible xQ. First
+variation makes u a maximizer of that linear functional. Equality forces
+the same values and interior derivatives at all nodes, hence u=xH₀(y).
+In particular 1−su=|x|F² I(y). This derivation works for every L≥19.
+
+We shall use M=1.72/L as an upper bound for y I(y). The interior
+quadrature nodes are the ordered eigenvalues of the compression of
+multiplication by y to degrees <floor(m/2) for ν, with the factor 1−y
+included in the Radau case. The min–max principle compares the Rayleigh
+quotients for τ to those with τ=1 within a factor κ. For τ=1 the
+reference nodes are sin²(jπ/L), as seen by exact equally spaced
+quadrature in t for sin²(t) Q(sin² t) (see sharp-symmetry-limit.txt §7).
+Thus y_i≤κ y_i,ref, including the endpoint. For v≥0 this implies
+W(−v)≥W_ref(−v/κ), where
+  W_ref(−s²)=[sinh(L asinh s)/(L s)]².
+Dropping y/(y+v) and putting v=κ sinh²(z/L) gives
+  y I(y) ≤ [2√κ/(πL)] ∫₀^∞ z² exp(3z/L)/sinh²(z) dz.
+Use sinh(z/L)≤(z/L)exp(z/L) and cosh(z/L)≤exp(z/L). Expanding
+1/sinh²(z)=4Σ_{p≥1}p exp(−2pz) bounds the integral by
+(π²/6)(1−3/(2L))⁻³. For L≥19 the resulting upper bound is <1.72/L.
+
+3. Factorization for an arbitrary competitor
+
+Here and below F, evaluated at t=3θ, has degree 3m in θ. Let S denote
+the algebraic quadrature for ν distributed equally over the full angular
+orbits. The continuous measure is x²τ dσ. Averaging the samples with
+the sign of x kills the nonsymmetric components, and the samples have
+u=s. Thus d=S((1−sq)/|x|).
+
+The π-periodic polynomial xv+M F² is nonnegative since
+xv≥−yF² I(y). Its degree is at most 6m+4 in θ. By scalar Fejér–Riesz
+factorization in exp(2iθ), multiplying the factor by exp(−i(3m+2)θ)
+gives xv+MF²=|P|² with bandwidth 3m+2 and the fixed parity of 3m+2.
+At the three zeros of x modulo π interpolate P/F by
+ℓ=Σ_{h∈{−2,0,2}} ℓ_h exp(ihθ). The three values have modulus √M and
+their doubled angles are equally spaced, so Σ|ℓ_h|²=M by discrete Parseval.
+The Laurent polynomial P−Fℓ vanishes at all six simple zeros of x.
+Division gives P=Fℓ+xB, with modes −3m+1,−3m+3,…,3m−1 for B. Likewise
+(|ℓ|²−M)/x is a real first harmonic a₁. Expanding and dividing by x gives
+  v=x|B|²+F(conjugate(ℓ)B+ℓ conjugate(B))+F²a₁.                (3)
+At every node |B|²=(1−sq)/|x|. The orbit average of |B|² is a polynomial
+in y of degree ≤m−1 (its angular degree is ≤6m−2). Exactness gives
+  ∫ x²τ |B|² dσ=d,     ||xB||²_{L²(dσ)}≤d/.96.                 (4)
+
+4. Fourier coefficient bounds for (3)
+
+Write F=Σ_{i=0}^m b_i exp(i(2i−m)t), extending b_i by zero outside
+[0,m]. The coefficients are real, sum to 1 and are symmetric. Write
+w_k for the Fourier coefficient of τ at 2k in t. Then w_{−k}=w_k and
+  w_k=Σ_{d≥2|k|+1} W_(3d) A_d.
+By the minimum-norm characterization in §2,
+  T_{ij}=w_{i−j},     b=T⁻¹1/(1ᵀT⁻¹1).
+The matrix T−aI has both maximum absolute row sum and maximum absolute
+column sum ≤r. Thus ||T⁻¹||∞≤1/(a−r). The entries of a T⁻¹1 deviate
+from 1 by at most r/(a−r)<1. Also 1ᵀT⁻¹1≥L/(a+r) by the spectral
+bound. Consequently 0<b_i≤κ/L on the index set.
+
+Let α_k=Σ b_i b_(i+k)/Σ b_i² and Δ_k=1−α_k. For j=6k±1 put
+r₀=j−6k and R_j=exp(−ijθ)−α_k exp(−ir₀θ). For j=6k+3 use
+r₀=3 and R_j=exp(−ijθ)−cos(3θ). In both cases ∫vR_j dσ is the desired
+complex coefficient since v lacks first harmonics and its third cosine.
+The last term of (3) pairs to zero: the only possible residues of F²a₁
+are ±1 modulo 6, and in those residues the correlation α_k cancels its
+coefficient exactly.
+
+Let s_L=sin(π/(2L))>1.56/L. On the frequency space of B,
+||xB||₂≥s_L||B||₂. Indeed its modes split into three residue classes
+modulo 6, each of length m. On each the quadratic form for x² is the
+tridiagonal matrix A with diagonal 1/2 and off-diagonals −1/4.
+Its smallest eigenvalue is s_L² by the discrete sine basis. Since
+|R_j|≤2k|x|+Δ_k in the first case and ≤(2k+1)|x| in the second, the
+absolute contribution of x|B|² to the coefficient is ≤C_j d/.96, with
+  C_j=2k+Δ_k/s_L   (j=6k±1),     C_j=2k+1   (j=6k+3).          (5)
+
+For the cross term use the following more precise bound. Put
+U(i)=Σ_{a<i}b_a and define the real sequence
+  G(i)=U(i+k)−U(i)+Δ_k U(i)                        (j=6k±1),
+  G(i)=U(i+k)−U(i)+(U(i)−U(i−1))/2                (j=6k+3).
+For each h=−2,0,2, let p be the largest integer ≤3m−1 congruent to
+r₀−h+3m modulo 6, and i₀=(r₀−p−h+3m)/6. Let V_j be the largest,
+over the three h, of the ranges (maximum minus minimum) of G on
+i₀,…,i₀+m. Then the cross term in (3) contributes at most
+  2 sqrt(2ML/.96) V_j √d.                                        (6)
+
+To verify (6), first pair F exp(ihθ) B with R_j. Only the B modes
+p,p−6,…,p−6(m−1) enter. With B's coefficient vector z in this order,
+the integral equals 2Σ z_l t_l, where t_l is b_(i+k)−α_k b_i or
+b_(i+k)−(b_i+b_(i−1))/2, respectively, at i=i₀+l. In both cases it
+is G(i+1)−G(i). Write g for the L successive G values and subtract their
+mean. Summation by parts, extending z by zero at both ends, gives
+  |Σ z_l t_l| ≤ 2 ||g−mean(g)||₂ sqrt(z*Az)
+              ≤ √L V_j sqrt(z*Az).
+The second inequality follows because the variance of numbers in an
+interval of length V is ≤V²/4. The three h address disjoint residues,
+and ||xB||²_{L²(dσ)}=2Σ z*Az. Multiply by the appropriate ℓ coefficients
+and use Cauchy–Schwarz and Σ|ℓ_h|²=M. The conjugate-B term has exactly
+the same bound. This proves (6), including its normalization.
+
+If d>0, (2)–(6) imply
+  J(v)/d ≤ Σ_{j=3,5,…,n} W_j [ 2 sqrt(2ML/.96) V_j
+                            + C_j (1.85√6)/(.96 L^(3/2)) ]².     (7)
+The rest of the proof bounds this right side strictly below 2.
+
+5. All L≥192
+
+Taking first differences in (Tb)_i=constant and extending b by zero,
+the differences at the interior indices 1,…,m solve the restricted
+Toeplitz system with right side −w_i b_0+w_(i−L)b_m. Its l¹ norm is
+≤2r max b. The inverse l¹ norm is ≤1/(a−r) on this submatrix also.
+Including both endpoint jumps gives
+  TV(b) ≤ [2a/(a−r)] max b.
+Then Δ_k=Σ(b_i−b_(i−k))²/(2Σ b_i²)≤3.4 k/L: use
+|b_i−b_(i−k)|≤max b, Σ|b_i−b_(i−k)|≤k TV(b), Σ b_i²≥1/L, and
+κ² a/(a−r)<3.4. In (5), C_j≤2.1 c_j. The expressions for G are
+nonnegative and bounded by k max b+Δ_k, or by (k+.5)max b. Hence
+  V_j ≤ (1.61+3.4)c_j/(2L).
+With S₀≤3L and M=1.72/L, the square root of (7)'s right side is bounded by
+  [9.49+10.8/√L] √(3/L) < 1.29 < √2      (L≥192).
+Both numerical constants here were rounded up (one may use 2 in place
+of 1.85 in (2) for this last bound).
+
+6. The remaining 173 blocks, 19≤L≤191
+
+The companion check_global_bridge.py evaluates the upper bound in (7)
+by enclosing b_i. From (1) and the coefficient estimate in §1,
+|A_d−4/(πd)|≤dD. Inserting these intervals into the formula for w_k
+gives outward rational bounds for every diagonal of T. To enclose the
+normalized b without losing the common scale, set b_i=(1+e_i)/Σ(1+e_j).
+If h_i is the sum of the exterior coefficients omitted from row i of
+the bilateral Toeplitz convolution, T e=h: indeed T(1+e) is the
+constant full row sum. We first bound ||e||∞≤||h||∞/.96, then use
+e_i=(h_i−Σ_{j≠i} w_(i−j)e_j)/w₀ to refine the enclosure. The script
+checks positivity before dividing by the common normalization.
+
+It bounds Δ_k using the sum-of-squares identity in §5, then bounds G
+using sums on the indicated half-open integer intervals. Every product,
+division and square root in the upper bound is rounded outward. The
+decimal grid has denominator 10¹². The elementary bounds
+3.1415926<π<3.1415927 suffice. The Python standard library is sufficient:
+
+  python check_contact_bounds.py
+  python check_global_bridge.py
+
+The second program checks each L from 19 to 191 inclusively. Its largest
+upper bound, rounded up to four decimal places, is 1.8782, at L=19.
+The first program verifies the preceding contact bounds through N=104.
+The bridge covers N=105 through 1142, and §5 starts at N=1143.
+
+7. Equality and geometry
+
+If d>0, (7) and §§5–6 contradict 2d≤J(v). If d=0, (4) forces B=0;
+then v=F²a₁. Since v has no first harmonic, ∫v a₁ dσ=∫F² a₁² dσ=0,
+which forces a₁=0. Thus in the chosen frame every unrestricted maximizer
+equals u. The same conclusion holds for every cutoff in its block by §0.
+The symmetries of u are also symmetries of the centered support function,
+since reconstruction is by real Fourier multipliers. Positive scaling
+restores the specified width. This proves the assertion for all N.
+
+References for the analytic ingredients include the support-function and
+area formulas of Bayen and Henrion (cited in contact-bounds.txt) and the
+classical scalar Fejér–Riesz theorem in Dritschel and Rovnyak,
+https://arxiv.org/abs/0903.3639 . The proof above needs no asymptotic
+profile theorem or limiting argument in the cutoff.
