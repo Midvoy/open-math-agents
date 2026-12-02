@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_136061
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -153,6 +154,53 @@ theorem curvature_nonneg {K : Set (ℝ × ℝ)} (hc : IsCompact K) (hn : K.Nonem
     (Filter.mem_of_superset self_mem_nhdsWithin (fun x hx => positive x hx))
   simpa [F, term] using h0
 
+private theorem cosineExpansion {K : Set (ℝ × ℝ)} {N : ℕ} {o : ℝ × ℝ} {a b : ℕ → ℝ}
+    (repr : ∀ t : ℝ, supportAt K o t = ∑ j ∈ Finset.range (N+1),
+      (a j * Real.cos ((j : ℝ)*t) + b j * Real.sin ((j : ℝ)*t))) (φ : ℝ)
+    (phase : ∀ j ∈ Finset.range (N+1),
+      b j * Real.cos ((j : ℝ)*φ) = a j * Real.sin ((j : ℝ)*φ)) :
+    ∃ c : ℕ → ℝ, ∀ θ : ℝ, supportAt K o (φ+θ) =
+      ∑ j ∈ Finset.range (N+1), c j * Real.cos ((j : ℝ)*θ) := by
+  refine ⟨fun j => a j * Real.cos ((j : ℝ)*φ) + b j * Real.sin ((j : ℝ)*φ), ?_⟩
+  intro θ
+  rw [repr]
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [mul_add, Real.cos_add, Real.sin_add]
+  linear_combination Real.sin ((j : ℝ)*θ) * phase j hj
+
+/-- Through degree four, every admissible body already has a reflection axis. -/
+theorem symmetry_of_degree_le_four {w : ℝ} {N : ℕ} {K : Set (ℝ × ℝ)}
+    (hN : N ≤ 4) (hK : Admissible w N K) :
+    ∃ (o : ℝ × ℝ) (φ : ℝ) (c : ℕ → ℝ), ∀ θ : ℝ, supportAt K o (φ+θ) =
+      ∑ j ∈ Finset.range (N+1), c j * Real.cos ((j : ℝ)*θ) := by
+  obtain ⟨o, a, b, repr, _, hb0, ha1, hb1, even⟩ := centeredSupport hK
+  have third : ∃ u : ℝ, b 3 * Real.cos u = a 3 * Real.sin u := by
+    by_cases ha : a 3 = 0
+    · exact ⟨Real.pi/2, by simp [ha]⟩
+    · let u := Real.arctan (b 3 / a 3)
+      have h := Real.tan_arctan (b 3 / a 3)
+      change Real.tan u = b 3 / a 3 at h
+      rw [Real.tan_eq_sin_div_cos] at h
+      have hc : Real.cos u ≠ 0 := (Real.cos_arctan_pos _).ne'
+      have cross := (div_eq_div_iff hc ha).mp h
+      exact ⟨u, by linarith only [cross, mul_comm (Real.sin u) (a 3)]⟩
+  obtain ⟨u, hu⟩ := third
+  refine ⟨o, u/3, cosineExpansion repr (u/3) ?_⟩
+  intro j hj
+  have hle := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+  by_cases hj0 : j = 0
+  · subst j; simp [hb0]
+  by_cases hj1 : j = 1
+  · subst j; simp [ha1, hb1]
+  by_cases hj3 : j = 3
+  · subst j; simpa [show (3:ℝ)*(u/3) = u by ring] using hu
+  have he : Even j := by
+    have cases : j = 2 ∨ j = 4 := by omega
+    rcases cases with rfl | rfl <;> decide
+  obtain ⟨ha, hb⟩ := even j hle (Nat.pos_of_ne_zero hj0) he
+  simp [ha, hb]
+
 /-- Geometric step. For a centered support polynomial of a minimum-area body,
 the Fourier energy is maximal among nonnegative curvature polynomials. -/
 def H1 : Prop :=
@@ -164,7 +212,7 @@ def H1 : Prop :=
         (a j * Real.cos ((j : ℝ) * t) + b j * Real.sin ((j : ℝ) * t))
     let energy := fun (a b : ℕ → ℝ) =>
       ∑ j ∈ Finset.range (N + 1), ((j : ℝ)^2 - 1) * (a j ^ 2 + b j ^ 2)
-    ∀ K : Set (ℝ × ℝ), 0 < w → Admissible w N K →
+    5 ≤ N → ∀ K : Set (ℝ × ℝ), 0 < w → Admissible w N K →
       (∀ L, Admissible w N L → volume K ≤ volume L) →
       ∀ (o : ℝ × ℝ) (a b : ℕ → ℝ),
         (∀ t : ℝ, supportAt K o t = ∑ j ∈ Finset.range (N + 1),
@@ -184,24 +232,20 @@ def H2 : Prop :=
         (a j * Real.cos ((j : ℝ) * t) + b j * Real.sin ((j : ℝ) * t))
     let energy := fun (a b : ℕ → ℝ) =>
       ∑ j ∈ Finset.range (N + 1), ((j : ℝ)^2 - 1) * (a j ^ 2 + b j ^ 2)
-    0 < w → ∀ a b, feasible a b →
+    5 ≤ N → 0 < w → ∀ a b, feasible a b →
       (∀ A B, feasible A B → energy A B ≤ energy a b) →
       ∃ φ : ℝ, ∀ j ∈ Finset.range (N + 1),
         b j * Real.cos ((j : ℝ) * φ) = a j * Real.sin ((j : ℝ) * φ)
 
 theorem main : H1 → H2 → type_of% @OMA.S_mo_136061.main := by
   intro geom phases w N K hw hK hmin
+  by_cases hN : N ≤ 4
+  · exact symmetry_of_degree_le_four hN hK
+  have hn : 5 ≤ N := by omega
   obtain ⟨o, a, b, repr, ha0, hb0, ha1, hb1, even⟩ := centeredSupport hK
   have curv := curvature_nonneg hK.1 (hK.2.2.1.mono interior_subset) N o a b repr
-  have hmax := geom w N K hw hK hmin o a b repr ha0 hb0 ha1 hb1 even
-  obtain ⟨φ, hφ⟩ := phases w N hw a b ⟨ha0,hb0,ha1,hb1,even,curv⟩ hmax
-  refine ⟨o, φ, fun j => a j * Real.cos ((j : ℝ) * φ) +
-    b j * Real.sin ((j : ℝ) * φ), ?_⟩
-  intro θ
-  rw [repr]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [mul_add, Real.cos_add, Real.sin_add]
-  linear_combination Real.sin ((j : ℝ) * θ) * hφ j hj
+  have hmax := geom w N hn K hw hK hmin o a b repr ha0 hb0 ha1 hb1 even
+  obtain ⟨φ, hφ⟩ := phases w N hn hw a b ⟨ha0,hb0,ha1,hb1,even,curv⟩ hmax
+  exact ⟨o, φ, cosineExpansion repr φ hφ⟩
 
 end OMA.R_mo_136061_R1

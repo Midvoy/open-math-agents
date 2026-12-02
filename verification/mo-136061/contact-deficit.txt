@@ -138,6 +138,33 @@ formula gives an area gap at most πwh+πh². This gives the matching lower
 bound on the distance to every such triangle. It does not give a positive
 lower bound on the distance to a body's own reflection.
 
+4. The area cost of imposing symmetry at any degree
+
+Let u_N maximize J in the subspace of cosines at odd multiples of three,
+and let q_N be an unrestricted maximizer. These maxima exist by compactness
+of the finite-dimensional coefficient balls. The symmetric subspace consists
+of polynomials invariant under rotation by 2π/3 and reflection about zero;
+the corresponding group average P preserves feasibility. The smoothed
+triangle used in contact-bounds.txt belongs to this subspace. Thus u_N too
+has area gap O(w²/N²) from the triangle. Groemer's estimate and the argument
+of section 3 apply verbatim to u_N. Choose its third cosine coefficient
+nonnegative by the rotation π/3 if needed, and choose the third phase of
+q_N to agree. Both have J(s−u_N), J(s−q_N) = O(N^-3). The triangle
+inequality for the weighted coefficient norm then gives
+  J(q_N−u_N) ≤ (sqrt(J(s−q_N)) + sqrt(J(s−u_N)))² = O(N^-3).
+
+The segment from u_N to P q_N is feasible in the symmetric subspace.
+At its initial point the right derivative of J is nonpositive. Since P
+is an orthogonal projection for the weighted coefficient inner product,
+  <u_N,q_N−u_N>_W = <u_N,P q_N−u_N>_W ≤ 0.
+Expanding the square and using unrestricted optimality now shows
+  0 ≤ J(q_N)−J(u_N) ≤ J(q_N−u_N) = O(N^-3).
+The area cost of imposing the two symmetries is consequently O(w²/N³).
+The projection loss satisfies the stronger near-contact estimate
+  0 ≤ 1−<u_N,q_N>_W/J(u_N) ≤ J(q_N−u_N)/(2J(u_N)) = O(N^-3),
+since J(u_N) tends to J(s)>0. Neither estimate requires locating the
+contact points of u_N. They leave open whether the loss vanishes exactly.
+
 The finite matrix and root certificates establish exact symmetry only for
 the degrees actually checked. The asymptotic estimates apply to every
 minimizer without assuming any discrete threefold or reflection symmetry.
