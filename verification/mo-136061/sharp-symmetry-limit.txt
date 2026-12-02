@@ -12,6 +12,8 @@ uniformly over all choices of minimizer as N tends to infinity.
   together is o(w²/N³).
   For all sufficiently large N, q has exactly six zeros, all simple.
   There is one at θ=z+o(1/N) for each z∈Z.
+  For all sufficiently large N, every minimizer in the dihedral subspace
+  is a strict local minimum in the full space, modulo rigid motions.
 
 The proof below identifies the common limiting curvature profile at these
 six angles. Section 5 also gives an exact necessary contact count for every
@@ -276,10 +278,157 @@ q̈(θ_i)=u''(θ_i)(θ_i')². The exact second variation at u is therefore
 
 Every allowed v vanishing at the positive contacts occurs in this test
 by invertibility of the same interpolation system. The common-rotation
-direction has zero second variation by invariance. To exclude symmetry
-breaking by this route one still needs control of the transverse directions
-and a global comparison. Instability of a dihedral candidate alone would
-also allow a minimizer with a single reflection axis.
+direction has zero second variation by invariance.
+
+7. Transverse stability for all sufficiently large degrees
+
+We prove strict local optimality in the full space. Work first at the
+largest odd cutoff n=6m+1 in each block, and use n in the estimates below.
+All constants can be taken uniformly over the symmetric optimizers. Orient
+the third harmonic as before and work transverse to rotation, so b₃(v)=0.
+
+Normalize the polynomial W from section 6 by W(0)=1, and write I(y) for
+the Stieltjes integral multiplying W(y) there. Let F be the real product
+of the 3m sine factors at the positive angular contacts, normalized by
+F²=W(x²), x=cos(3θ). This normalization exists because the two sides
+have the same angular double zeros and degree. For a tangent v vanishing
+at the contacts write v=Fh. The real polynomial h has degree at most
+3m+1 and satisfies h(θ+π)=(-1)^(3m+1)h(θ).
+
+Let S be angular sampling with the algebraic quadrature weights of ν,
+distributed equally over each full orbit, including its antipodes. Its
+continuous counterpart is ρ dθ, where ρ=x g_u(θ)/π. Both rules on a
+function of y reduce to ν or its quadrature rule. The C¹ convergence and
+simple zeros of section 6 give uniform upper and lower positive bounds
+on g_u/x, including its limits at the zeros. Thus ρ is comparable to x².
+The contact loss appearing in the Hessian is exactly
+
+  B(v)=Σ p_i v'(θ_i)²/|u''(θ_i)| = (1/2) S(h²/[y I(y)]).
+
+Indeed near any positive contact 1−u=|x| F² I(y), and v'=F'h there.
+The angular masses p_i use the extra factor 1/√y from section 6.
+
+Elementary node estimates. Write the k interior nodes in increasing order
+as y_j. Then y_j is comparable to (j/n)² uniformly. To prove this, the
+Gaussian nodes are the eigenvalues of multiplication by y compressed to
+polynomials of degree <k in L²(ν); use (1−y)ν for the Radau interior
+nodes. The characteristic polynomial is the monic orthogonal polynomial:
+at each root a, its quotient by y−a is a nonzero eigenvector of the
+compression. By min–max, comparable weights have comparable ordered
+eigenvalues, since their quotients ∫yP²/∫P² are comparable. Here ν is
+comparable to √y dy/√(1−y). For this reference measure the interior nodes
+are sin²(jπ/L), 1≤j≤k. Indeed the equally spaced rule in section 1
+integrates x²Q(x²) for deg Q≤m−1 and has precisely these nodes and the
+Radau endpoint when appropriate. All its nonzero weights are positive.
+Orthogonality of the nodal polynomial follows by exactness, identifying
+the Gaussian or Radau rule.
+
+It follows that the smallest node is comparable to n⁻² and the sum of
+reciprocal nodes, counted with their interpolation multiplicities, is O(n²).
+In particular W(−t)=∏(1+t/y_j), with interpolation multiplicities and any
+endpoint included, is bounded above for 0≤t≤n⁻² and bounded below by
+1+t/y_min for t≥0. From the integral in section 6 we obtain
+
+  y I(y) ≤ C/n for all y>0,       y I(y) ≥ c/n for y≥n⁻².
+
+For the upper bound integrate dt/[π√t(1+t/y_min)]. For the lower bound
+integrate only on [0,n⁻²]. Consequently B(v)≥c n S(h²).
+
+We record the following estimates for F, where all circle integrals have
+unscaled angular measure:
+
+  ∫F² is comparable to 1/n;  (F² dθ)/∫F² concentrates on Z;
+  ||F||∞=o(√n);  |F|≤C on |x|≤1/n.
+
+For |x|≤1/n, the product bound ∏(1+x²/y_j)≤exp(C) gives the last assertion.
+On |x|≤c/n for a sufficiently small c the same root estimates give
+W(x²)≥1/2, proving the lower integral bound. Elsewhere, when |x|≥1/n,
+
+  F²=(1−su)/(|x| I(y)) ≤ C n |x|(1−su).
+
+The total deficit is O(n⁻²), and its scaled mass outside any fixed
+neighborhood of Z tends to zero by section 3. This proves the integral
+upper bound and concentration. For the supremum, on |x|≤η the preceding
+inequalities give F²≤C(1+nη). On |x|≥η, 1−su tends to zero uniformly:
+a deficit bounded away from zero would persist on a subinterval of length
+c/n by Bernstein's inequality, contradicting the total deficit bound.
+Let η tend to zero to get ||F||∞=o(√n).
+
+Sampling after removing its kernel. On the real space of possible h,
+the quadratic form E(h)=∫ρh²−S(h²) has positive index at most two.
+Indeed both angular measures are invariant under θ↦θ+π/3 and reflection.
+They agree on cos(6jθ) for j≤m−1, since this is polynomial of degree j
+in y. Up to degree 6m+2 only the cos(6mθ) moment can differ. In h² its
+coefficient is a real multiple of Re(ĥ_(3m−1) ĥ_(3m+1)), since 3m
+has the wrong parity. This form has at most two positive directions.
+The kernel of S(h²) is exactly F times the first harmonics, by division
+at all the sample zeros. E is positive definite on that two-dimensional
+space. Decompose h=h₀+Fℓ with h₀ perpendicular to this kernel in L²(ρ).
+The cross term in E vanishes, so the index bound gives
+
+  ||h₀||²_L²(ρ) ≤ S(h²).
+
+An energy estimate independent of the contacts. We claim
+
+  J(v)=o(n) S(h²)
+
+uniformly for the transverse tangent vectors. By Fourier duality it suffices
+to bound |∫v f| by o(√n)||h₀||_L²(ρ) for real π-antiperiodic smooth tests
+with ||f||_H¹≤1. Indeed the squared dual norm has Fourier weights proportional
+to (1+j²)⁻¹, comparable to W_j for j≥3. Interpolate f at Z by If in the
+span of cos θ, sin θ, sin(3θ), as in contact-deficit.txt. The coefficients
+are uniformly bounded by one-dimensional Sobolev embedding and the fixed
+invertible value matrix. R=f−If vanishes on Z, has bounded H¹ norm and
+satisfies |R(θ)|≤C sqrt(dist(θ,Z)). The one-dimensional Hardy inequality
+on either side of each zero gives ∫|R/x|²≤C. This follows, for instance,
+by integration by parts in ∫|R(t)|²/t² and Cauchy–Schwarz on a half-sector.
+
+Choose a first harmonic k₁ so that ∫F²(R−k₁)ℓ'=0 for both first harmonics
+ℓ'. Their Gram matrix for the measure F² dθ is (∫F²/2) times the identity
+by threefold symmetry. The concentration just proved and the bound on R
+therefore imply ||k₁||∞=o(1) uniformly in the tests. Since v annihilates
+If and k₁, and v=Fh₀+F²ℓ, we get
+
+  ∫v f = ∫Fh₀(R−k₁).
+
+The R term is bounded by C||F||∞ ||h₀||_L²(ρ), by Hardy and ρ comparable
+to x². For the k₁ term one has ∫|Fh₀|≤C√n ||h₀||_L²(ρ). On |x|≥1/n
+this follows by Cauchy–Schwarz since ∫F²/x² on that set is at most
+n²∫F²≤Cn. On the complement use |F|≤C and
+||h₀||∞≤C n^(3/2)||h₀||_L²(ρ). For the latter inequality apply Bernstein
+at a point maximizing |h₀|: an interval of length c/n has at least half
+the maximum, and the integral of x² on every such interval is at least
+c'/n³. The complement |x|<1/n has length O(1/n). These bounds prove
+the dual estimate and hence the claim.
+
+Now B(v)≥cn S(h²) strictly exceeds J(v) for nonzero transverse v and
+sufficiently large n. If S(h²)=0 then v=F²ℓ, and ∫vℓ=0 forces ℓ=0.
+Thus the Hessian on the saturated contact manifold is negative definite
+after fixing b₃=0. Rotation supplies a smooth local slice because the
+third cosine coefficient is nonzero. Standard finite-dimensional Taylor
+expansion gives a strict maximum on this slice.
+
+This is also a local maximum in the full feasible ball, not only among
+polynomials saturating every contact. For each nearby polynomial take the
+local maximum near each former positive contact; these are uniquely and
+smoothly defined by nondegeneracy. The 3m peak heights and 3m positions
+are local coordinates by the invertible Hermite system of section 6.
+The derivative of J with respect to each height at u is 2p_i>0, since
+the first variation samples the values at the contacts. It remains positive
+in a sufficiently small neighborhood for this fixed n. At fixed positions,
+raising any deficient heights to 1 therefore increases J. Strict slack
+away from these peaks and their antipodes, together with the second
+derivative sign nearby, keeps the interpolant feasible along this path.
+The fully saturated endpoint cannot improve on u by the strict maximum
+modulo rotation just proved. The smaller cutoffs in the same block contain
+the same symmetric subspace and lie inside the full space at n=6m+1,
+so the result holds for them as well.
+
+The neighborhood established in this last argument may shrink with n.
+Section 3 puts every global optimizer near the symmetric family in a
+weighted norm, but does not put it inside these particular neighborhoods.
+A global comparison or a quantitative basin containing every competitor
+of equal or better area is still needed for exact reflection in all degrees.
 
 References
 F. Littmann, Entire majorants via Euler–Maclaurin summation, Theorem 1.
