@@ -6,6 +6,7 @@ Read contact-bounds.txt for the geometric inference and the scope of the result.
 
 from dataclasses import dataclass
 from fractions import Fraction
+from math import isqrt
 
 
 SCALE = 10**52
@@ -130,7 +131,7 @@ def grid(v):
     return Fraction(round(v * 10**34), 10**34)
 
 
-def validated_root(m, seeds):
+def validated_root(m, seeds, box_digits=18):
     roots = [Fraction(s, 10**12) for s in seeds]
     nodes = ([1] if m % 2 else []) + roots
     e = [basis(x, m)[0] for x in nodes]
@@ -147,7 +148,7 @@ def validated_root(m, seeds):
     f, j = equations(m, center)
     pre = [[interval(grid(v)) for v in row]
            for row in inverse([[Fraction(v) for v in row] for row in j])]
-    radius = SCALE // 10**18
+    radius = SCALE // 10**box_digits
     box = [interval(v) + Interval(-radius, radius) for v in center]
     _, jbox = equations(m, box)
     for i, row in enumerate(pre):
@@ -199,6 +200,10 @@ def pivot_signs(m, n, roots, y, odd):
                 value -= lam*Fraction(8,i*i-1)
             row.append(value)
         matrix.append(row)
+    return symmetric_pivots(matrix)
+
+
+def symmetric_pivots(matrix):
     signs = []
     for k in range(len(matrix)):
         pivot = matrix[k][k]
@@ -210,6 +215,110 @@ def pivot_signs(m, n, roots, y, odd):
                 matrix[i][j] -= multiplier * matrix[k][j]
                 matrix[j][i] = matrix[i][j]
     return signs
+
+
+def sqrt_bounds(x):
+    x = interval(x)
+    assert x.lo >= 0
+    return Interval(isqrt(x.lo*SCALE), isqrt(x.hi*SCALE)+1)
+
+
+def pi_bounds():
+    # Machin's identity and the alternating series for arctangent.
+    def arctan(d):
+        terms = [Fraction((-1)**k, (2*k+1)*d**(2*k+1)) for k in range(36)]
+        s = sum(terms[:-1])
+        return Interval(interval(s + terms[-1]).lo, interval(s).hi)
+    return 16*arctan(5) - 4*arctan(239)
+
+
+def energy_loss_upper(delta):
+    """Maximize the decreasing weighted sum under coordinate and Parseval caps."""
+    upper = Fraction(delta.hi, SCALE)
+    remaining = Fraction(sqrt_bounds(32*upper).hi, SCALE)
+    result = Fraction(0)
+    for j in range(3, 2001, 2):
+        amount = min(remaining, (round(Fraction(j,3))*upper)**2)
+        result += Fraction(8,j*j-1)*amount
+        remaining -= amount
+        if not remaining:
+            return interval(result)
+    return interval(result + Fraction(8,2001**2-1)*remaining)
+
+
+def projection_lower_bound(u, y):
+    """Enclose the third-harmonic deficit and bound the candidate projection."""
+    pi = pi_bounds()
+    root3 = sqrt_bounds(3)
+    gmin = 8*(interval(2)/root3 - 1)
+    js = 32*root3/pi - 16
+    jstar = sum(y)
+    delta = interval(4)/pi - sqrt_bounds((3*jstar-2)/2)
+    gap = js - jstar
+    for _ in range(30):
+        improved = (gap + energy_loss_upper(delta))/(2*gmin)
+        if improved.hi >= delta.hi:
+            break
+        delta = improved
+    square_pairing, slope = interval(0), interval(0)
+    for k, (coeff, w) in enumerate(zip(u,weights(len(u)))):
+        d = 2*k+1
+        square_pairing += coeff*w*(4*(-1)**k)/(pi*d)
+        slope += interval(Fraction(coeff.magnitude(),SCALE))*w*d
+    return (square_pairing - slope*delta)/jstar
+
+
+def contact_moments(nodes, masses, n):
+    out = [interval(0) for _ in range(2*n+1)]
+    for x, mass in zip(nodes, masses, strict=True):
+        a, b = 1, x
+        for j in range(0,2*n+1,3):
+            out[j] += mass*a
+            a,b = b,2*x*b-a
+    return out
+
+
+def deficit_certificate(m, seeds):
+    """Control the quadratic form on the near-optimal slice using contact losses."""
+    n = 6*m+1
+    u, roots, y = validated_root(m,seeds,box_digits=26)
+    assert all(0 < x.lo <= x.hi < SCALE for x in roots)
+    assert all(a.lo > b.hi for a,b in zip(roots,roots[1:]))
+    assert u[0].lo > 0 and all(mass.lo > 0 for mass in y)
+    positive_profile(u)
+    nodes = ([1] if m%2 else []) + list(roots)
+    mass = sum(y)
+    probs = [v/mass for v in y]
+    alpha = []
+    for index, prob in enumerate(probs):
+        count = 3 if m%2 and index == 0 else 6
+        w = prob/count
+        assert (1-2*w).lo > 0
+        alpha.append(prob*w/(1-2*w))
+    moments = contact_moments(nodes,probs,n)
+    correction = contact_moments(nodes,alpha,n)
+    beta, gamma = Fraction(9,10), Fraction(3*m*m,7)
+    lam = interval(1)/mass
+    xmin = projection_lower_bound(u,y)
+    ratio = gamma*(1+sum(alpha))/(1-beta)
+    assert (1+xmin - ratio*(1-xmin)).lo > 0
+    for sign in (1,-1):
+        matrix = []
+        for i in range(5,n+1,2):
+            row = []
+            for j in range(5,n+1,2):
+                c = Fraction(i*j,n*n)
+                entry = beta*((1+c)*moments[abs(i-j)] + sign*(1-c)*moments[i+j])/2
+                entry += gamma*(correction[abs(i-j)] + sign*correction[i+j])/2
+                if sign == 1:
+                    entry += (1-beta+gamma*correction[0])*moments[i]*moments[j]
+                    entry -= gamma*(moments[i]*correction[j]+moments[j]*correction[i])
+                if i == j:
+                    entry -= lam*Fraction(8,i*i-1)
+                row.append(entry)
+            matrix.append(row)
+        assert min(symmetric_pivots(matrix)) == 1
+    print(f"Contact-deficit certificate: every minimizer is symmetric for {6*m-3} <= N <= {n+1}")
 
 
 def check(m, seeds, last_good, first_bad=None):
@@ -228,6 +337,12 @@ def check(m, seeds, last_good, first_bad=None):
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Verification requires Python assertions to be enabled.")
     check(3, [702677932855], 19)
     check(4, [950148628578,582895077796], 25)
     check(5, [863975884936,495293041534], 29, 31)
+    deficit_certificate(5, [863975884936,495293041534])
+    deficit_certificate(6, [974552274416,779073075182,429565532932])
+    deficit_certificate(7, [922895045228,704009799037,378790515125])
+    deficit_certificate(8, [984621498939,864526851228,639586411361,338528802759])

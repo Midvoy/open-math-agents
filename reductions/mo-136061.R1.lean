@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_136061
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Linarith
 
 /-!
 # From area minimization to a finite Fourier extremal problem
@@ -13,8 +14,73 @@ namespace OMA.R_mo_136061_R1
 
 open MeasureTheory OMA.S_mo_136061
 
-/-- Geometric step. A minimum-area body has a centered support polynomial
-whose coefficients maximize the Fourier energy over the whole feasible class. -/
+private theorem supportAt_change_origin {K : Set (ℝ × ℝ)} (hc : IsCompact K)
+    (hne : K.Nonempty) (o : ℝ × ℝ) (t : ℝ) :
+    supportAt K o t = supportAt K 0 t - (o.1 * Real.cos t + o.2 * Real.sin t) := by
+  let f := fun (z p : ℝ × ℝ) =>
+    (p.1-z.1) * Real.cos t + (p.2-z.2) * Real.sin t
+  have cont : Continuous (f 0) :=
+    ((continuous_fst.sub continuous_const).mul continuous_const).add
+      ((continuous_snd.sub continuous_const).mul continuous_const)
+  obtain ⟨p, hp, hmax⟩ := hc.exists_isMaxOn hne cont.continuousOn
+  have greatest (z : ℝ × ℝ) : IsGreatest (f z '' K) (f z p) := by
+    refine ⟨⟨p, hp, rfl⟩, ?_⟩
+    rintro _ ⟨q, hq, rfl⟩
+    have le := isMaxOn_iff.mp hmax q hq
+    dsimp [f] at le ⊢
+    simp only [sub_mul] at le ⊢
+    linarith
+  change sSup (f o '' K) = sSup (f 0 '' K) - _
+  rw [(greatest o).csSup_eq, (greatest 0).csSup_eq]
+  dsimp [f]
+  ring
+
+/-- Every admissible body has a translated support expansion with no first
+harmonic or positive even harmonics. This uses no assumption on the area. -/
+theorem centeredSupport {w : ℝ} {N : ℕ} {K : Set (ℝ × ℝ)} (hK : Admissible w N K) :
+    ∃ (o : ℝ × ℝ) (A B : ℕ → ℝ),
+      (∀ t : ℝ, supportAt K o t = ∑ j ∈ Finset.range (N + 1),
+        (A j * Real.cos ((j : ℝ) * t) + B j * Real.sin ((j : ℝ) * t))) ∧
+      A 0 = w/2 ∧ B 0 = 0 ∧ A 1 = 0 ∧ B 1 = 0 ∧
+      ∀ j ≤ N, 0 < j → Even j → A j = 0 ∧ B j = 0 := by
+  classical
+  obtain ⟨hc, _, hi, width, a, b, repr⟩ := hK
+  let A := fun j : ℕ => if j = 0 then w/2 else if j = 1 ∨ Even j then 0 else a j
+  let B := fun j : ℕ => if j = 1 ∨ Even j then 0 else b j
+  let o : ℝ × ℝ := if 1 ≤ N then (a 1, b 1) else 0
+  refine ⟨o, A, B, ?_, by simp [A], by simp [B], by simp [A], by simp [B], ?_⟩
+  · intro t
+    let term := fun (a b : ℕ → ℝ) (s : ℝ) (j : ℕ) =>
+      a j * Real.cos ((j : ℝ)*s) + b j * Real.sin ((j : ℝ)*s)
+    have pair (j : ℕ) :
+        2 * term A B t j = (if j = 0 then w else 0) +
+          (term a b t j - term a b (t + Real.pi) j) -
+          (if j = 1 then 2 * (a 1 * Real.cos t + b 1 * Real.sin t) else 0) := by
+      dsimp only [term]
+      rw [mul_add (j : ℝ) t Real.pi, Real.cos_add_nat_mul_pi, Real.sin_add_nat_mul_pi]
+      by_cases h0 : j = 0
+      · subst j; simp [A, B] <;> ring
+      by_cases h1 : j = 1
+      · subst j; simp [A, B] <;> ring
+      by_cases he : Even j
+      · simp [A, B, h0, h1, he, he.neg_one_pow] <;> ring
+      · have ho : Odd j := Nat.not_even_iff_odd.mp he
+        simp [A, B, h0, h1, he, ho.neg_one_pow] <;> ring
+    have summed := Finset.sum_congr (s := Finset.range (N+1)) rfl (fun j _ => pair j)
+    simp only [← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_add_distrib,
+      Finset.sum_ite_eq', Finset.mem_range, Nat.zero_lt_succ, if_true,
+      Nat.lt_succ_iff] at summed
+    have repr' (s : ℝ) : supportAt K 0 s = ∑ j ∈ Finset.range (N+1), term a b s j := repr s
+    rw [← repr' t, ← repr' (t + Real.pi)] at summed
+    change supportAt K o t = ∑ j ∈ Finset.range (N+1), term A B t j
+    rw [supportAt_change_origin hc (hi.mono interior_subset)]
+    have hw := width t
+    by_cases hn : 1 ≤ N <;> simp [o, hn] at summed ⊢ <;> linarith
+  · intro j _ hj he
+    simp [A, B, Nat.ne_of_gt hj, he]
+
+/-- Geometric step. For a centered support polynomial of a minimum-area body,
+the radius of curvature is nonnegative and the Fourier energy is maximal. -/
 def H1 : Prop :=
   ∀ (w : ℝ) (N : ℕ),
     let feasible := fun (a b : ℕ → ℝ) =>
@@ -26,10 +92,14 @@ def H1 : Prop :=
       ∑ j ∈ Finset.range (N + 1), ((j : ℝ)^2 - 1) * (a j ^ 2 + b j ^ 2)
     ∀ K : Set (ℝ × ℝ), 0 < w → Admissible w N K →
       (∀ L, Admissible w N L → volume K ≤ volume L) →
-      ∃ (o : ℝ × ℝ) (a b : ℕ → ℝ),
+      ∀ (o : ℝ × ℝ) (a b : ℕ → ℝ),
         (∀ t : ℝ, supportAt K o t = ∑ j ∈ Finset.range (N + 1),
+          (a j * Real.cos ((j : ℝ) * t) + b j * Real.sin ((j : ℝ) * t))) →
+        a 0 = w/2 → b 0 = 0 → a 1 = 0 → b 1 = 0 →
+        (∀ j ≤ N, 0 < j → Even j → a j = 0 ∧ b j = 0) →
+        (∀ t : ℝ, 0 ≤ ∑ j ∈ Finset.range (N + 1), (1 - (j : ℝ)^2) *
           (a j * Real.cos ((j : ℝ) * t) + b j * Real.sin ((j : ℝ) * t))) ∧
-        feasible a b ∧ ∀ A B, feasible A B → energy A B ≤ energy a b
+        ∀ A B, feasible A B → energy A B ≤ energy a b
 
 /-- Analytic step. Every maximizing coefficient vector has a single rotation
 under which the sine coefficients vanish simultaneously. -/
@@ -49,8 +119,9 @@ def H2 : Prop :=
 
 theorem main : H1 → H2 → type_of% @OMA.S_mo_136061.main := by
   intro geom phases w N K hw hK hmin
-  obtain ⟨o, a, b, repr, hab, hmax⟩ := geom w N K hw hK hmin
-  obtain ⟨φ, hφ⟩ := phases w N hw a b hab hmax
+  obtain ⟨o, a, b, repr, ha0, hb0, ha1, hb1, even⟩ := centeredSupport hK
+  obtain ⟨curv, hmax⟩ := geom w N K hw hK hmin o a b repr ha0 hb0 ha1 hb1 even
+  obtain ⟨φ, hφ⟩ := phases w N hw a b ⟨ha0,hb0,ha1,hb1,even,curv⟩ hmax
   refine ⟨o, φ, fun j => a j * Real.cos ((j : ℝ) * φ) +
     b j * Real.sin ((j : ℝ) * φ), ?_⟩
   intro θ
