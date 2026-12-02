@@ -254,7 +254,7 @@ theorem no_two_sided_variation (N : ℕ) (a b u v : ℕ → ℝ)
   have squares : u j^2+v j^2 = 0 := (mul_eq_zero.mp zero).resolve_left weight.ne'
   have uz : u j^2 = 0 := by nlinarith [sq_nonneg (u j), sq_nonneg (v j)]
   have vz : v j^2 = 0 := by linarith
-  exact ⟨pow_eq_zero uz, pow_eq_zero vz⟩
+  exact ⟨by simpa [pow_two, mul_eq_zero] using uz, by simpa [pow_two, mul_eq_zero] using vz⟩
 
 /-- Analytic step. Among the maximizers, it suffices to consider extreme
 coefficient vectors: any centered perturbation feasible in both directions

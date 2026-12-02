@@ -193,10 +193,93 @@ of opposite sign, by the six-zero theorem. Each other gap contains an
 additional zero of q' by Rolle's theorem. Its degree bound gives
 2d−6≤2n. Thus d can take only n−1, n+1, or n+3 for large N.
 
-These contact restrictions and the unique limiting profile allow a finite
-perturbation of the contact locations. A uniform argument forcing the
-locations of a maximizing polynomial to occur in reflected pairs would
-be needed to deduce exact finite-degree symmetry by this method.
+6. Locating the symmetric subproblem's active constraints at large degree
+
+Let u maximize J in the subspace with dihedral symmetry at a sufficiently
+large cutoff, with the same orientation. Section 4 applies to it. By its
+symmetries the six zeros are exactly Z, so u=xP(x²) is positive for x>0,
+where x=cos(3θ) and deg P≤m−1. The potential g_u with coefficients W_j
+times those of u also has the sign of x. Indeed the support kernel bound
+from contact-deficit.txt gives ||g_u−g||∞=O(N⁻²). Since g_u''=−8u−g_u
+in θ, the first derivatives of g_u−g are uniformly Lipschitz. Difference
+quotients at distance 1/N give ||g_u'−g'||∞=O(1/N). The six forced
+zeros of g_u then have the same crossing orientation as the simple zeros
+of g, and outside their fixed neighborhoods the sign follows by uniform
+convergence.
+
+Define a positive measure on (0,1) by
+  dν(y)=(2/π) g_u((arccos √y)/3) dy/√(1−y).
+For any polynomial Q of degree at most m−1, symmetry and change of
+variables give <u,xQ(x²)>_W=∫Q dν. The first variation of J implies
+that P maximizes ∫Q dν under the sole upper bound Q(y)≤1/√y. To see
+this, take a segment from P to any such Q. On 0≤x≤1 the initial profile
+is nonnegative; hence a sufficiently short segment still has xQ_segment
+at least −1 uniformly. The upper constraint holds along the whole segment,
+and oddness handles negative x.
+
+For even m=2k use k-node Gaussian quadrature for ν. For odd m=2k+1 use
+right Gauss–Radau quadrature with k interior nodes and the endpoint 1.
+Both rules integrate degrees through m−1 exactly and have positive
+weights. In the first case the interior polynomial is monic of degree k
+and orthogonal to degrees below k for ν; in the second use (1−y)ν.
+Its k roots are simple and interior by the sign-change argument: if it
+had fewer interior sign changes, multiplying by their linear factors would
+give an integral of one strict sign, contrary to orthogonality. Divide a
+test polynomial by this nodal polynomial (times y−1 in the Radau case)
+to obtain exactness of the interpolatory quadrature. Each node's weight
+is the integral of its squared cardinal polynomial and is positive.
+
+Interpolate 1/√y at the interior nodes with multiplicity two, and at 1
+with multiplicity one in the Radau case. The Hermite polynomial H has
+degree ≤m−1 and satisfies H≤1/√y by the signed interpolation remainder
+on y>0. It attains the quadrature upper bound on ∫Q dν. Any maximizer
+must coincide with it at each node, and at every interior node its
+derivative is forced by the upper constraint. Thus P=H. There are no
+other contacts: the error is strictly positive elsewhere. More explicitly,
+if W is the nodal product with the indicated multiplicities and sign chosen
+nonnegative on [0,1], the Stieltjes representation gives
+  1/√y−H(y) = W(y) ∫₀^∞ dv/[π√v (y+v) W(−v)]  (y>0).
+The integral is finite and strictly positive near each node. This proves that
+all angular contacts are nondegenerate, including the endpoint orbit where
+1−y itself has a double angular zero. There are exactly 3m positive angular
+contacts: six for each interior node and three for an endpoint. Thus the
+contact pattern used in the small-degree certificates holds for *every*
+maximizer in the symmetric subproblem at sufficiently large degree,
+without an interval-root computation. The quadrature measure depends on u.
+
+At the largest odd cutoff in each block, n=6m+1, this also gives an exact
+test of stability under asymmetric displacements. The 3m positive angular
+contact locations can be perturbed independently. Given their new locations,
+solve for the 6m allowed real coefficients by imposing q=1 and q'=0 at
+every positive contact. The square system is invertible at u: its kernel
+consists of polynomials with those double zeros and missing first harmonic,
+which is zero by section 5 (d=6m). The solution depends smoothly on the
+locations nearby. Strict negative second derivative at the positive contacts,
+the antipodal relation, and strict slack on the compact complement of small
+contact neighborhoods ensure feasibility throughout a neighborhood. All
+these polynomials are extreme by section 5. Generic nearby configurations
+have no reflection: for each possible permutation of the at least three
+positive contacts, invariance requires all paired sums of angles to be
+equal modulo 2π, giving a finite union of proper lower-dimensional sets.
+This constructs asymmetric extreme competitors arbitrarily close to a
+dihedral minimizer of the restricted problem.
+
+There are positive angular masses p_i with <u,f>_W=Σ p_i f(θ_i) for all
+allowed f. Indeed, divide each algebraic quadrature weight by √y_i,
+distribute it uniformly over the positive orbit, and average f over the
+dihedral group. For a smooth perturbation of the contact angles, let v
+be the initial derivative of q. Then v(θ_i)=0 and
+v'(θ_i)=−u''(θ_i) θ_i'. Twice differentiating the contact value gives
+q̈(θ_i)=u''(θ_i)(θ_i')². The exact second variation at u is therefore
+
+  (1/2) J'' = J(v) − Σ_i p_i v'(θ_i)² / |u''(θ_i)|.
+
+Every allowed v vanishing at the positive contacts occurs in this test
+by invertibility of the same interpolation system. The common-rotation
+direction has zero second variation by invariance. To exclude symmetry
+breaking by this route one still needs control of the transverse directions
+and a global comparison. Instability of a dihedral candidate alone would
+also allow a minimizer with a single reflection axis.
 
 References
 F. Littmann, Entire majorants via Euler–Maclaurin summation, Theorem 1.
