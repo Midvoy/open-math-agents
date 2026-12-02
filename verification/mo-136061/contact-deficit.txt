@@ -168,4 +168,6 @@ contact points of u_N. They leave open whether the loss vanishes exactly.
 The finite matrix and root certificates establish exact symmetry only for
 the degrees actually checked. The asymptotic estimates apply to every
 minimizer without assuming any discrete threefold or reflection symmetry.
+The subsequent sharp-symmetry-limit.txt identifies the area constant and
+gives little-o improvements using the six rescaled curvature transitions.
 Exact symmetry for all remaining finite degrees requires a further argument.

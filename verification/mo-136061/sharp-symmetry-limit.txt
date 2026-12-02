@@ -1,0 +1,208 @@
+The six curvature transitions in MathOverflow 136061
+
+Fix width w>0 and Fourier cutoff N. Write q=2(h+h'')/w−1 in the centered
+frame and rotate so its third coefficient is real and nonnegative. Write
+s=sgn(cos 3θ) and Z={π/6+kπ/3 : 0≤k<6}. Let A_N be the minimum area and
+A_T=(π−√3)w²/2 the Reuleaux triangle area. The following conclusions hold
+uniformly over all choices of minimizer as N tends to infinity.
+
+  N²(A_N−A_T)/w² → π²/√3.
+  The Hausdorff distance to the reflection about the chosen axis is o(w/N²).
+  The extra minimum area on imposing reflection and threefold rotation
+  together is o(w²/N³).
+  For all sufficiently large N, q has exactly six zeros, all simple.
+  There is one at θ=z+o(1/N) for each z∈Z.
+
+The proof below identifies the common limiting curvature profile at these
+six angles. Section 5 also gives an exact necessary contact count for every
+finite-degree minimizer. Exact reflection in each finite degree remains open
+beyond the range in contact-deficit.txt.
+
+1. A comparator with an exact third coefficient
+
+Let N≥3 and choose m≥1 by 6m−3≤N≤6m+2. Set L=m+1. Among real polynomials
+q in the allowed odd frequencies 3,…,N with |q|≤1, the exact maximum of
+a₃=(1/π)∫q cos(3θ) is
+
+  c_L=(2/L) cot(π/(2L)).
+
+The 6L equally spaced angles θ_k=π/6+kπ/(3L) integrate q cos(3θ)
+exactly: its degree is less than 6L. Thus a₃ is at most twice the
+sample mean of |sin(kπ/L)|, which equals c_L by summing a geometric
+progression. Equality requires saturation, with the prescribed sign,
+at every grid point outside Z.
+
+Here is a feasible polynomial attaining equality. Write x=cos(3θ),
+y=x², and define the degree-m polynomial W by
+
+  W(sin²t)=(sin(Lt)/sin t)².
+
+The Chebyshev recurrence, or the geometric sum, gives this degree and
+0≤W(y)≤L²=W(0) on [0,1]. Its roots are sin²(kπ/L), 1≤k≤L−1, counted
+with multiplicity: interior roots occur twice and the endpoint 1, if it
+occurs, once. Thus W(−v)≥W(0) for v≥0. For v>0 set
+
+  P_v(y)=[1−W(y)/W(−v)]/(y+v).
+
+The numerator vanishes at −v, so P_v has degree at most m−1. On [0,1],
+0≤P_v(y)≤1/(y+v), with equality on the right at each root of W.
+Integrate P_v(y) against dv/(π√v) to obtain a polynomial P of the same
+degree. Coefficient integrability follows by interpolating at m distinct
+fixed positive y values, where the displayed majorants are integrable.
+The Stieltjes integral of 1/(y+v) is 1/√y for y>0. Consequently
+U_N(θ)=xP(x²) has sup norm at most 1, attains the required grid values,
+and contains only cosines at odd multiples of 3, through degree 6m−3.
+
+Uniqueness holds in the full coefficient space. Two maximizing polynomials
+have a difference vanishing to second order at the 6m saturated grid
+points, since both derivatives vanish there. The nonnegative polynomial
+D(θ)=W(cos²(3θ)) has degree 6m and precisely these double zeros (including
+at x=±1 when 1 is a simple root of W). Dividing Laurent polynomials shows
+that the difference is D times a trigonometric polynomial of degree at
+most one, or zero if the cutoff's highest odd frequency is below 6m.
+Indeed multiplying by the appropriate power of exp(iθ) turns the prescribed
+zeros into ordinary polynomial factors. The quotient is real and changes
+sign under θ↦θ+π, hence is a first harmonic ℓ. The missing first harmonic
+of Dℓ gives ∫Dℓ²=0, forcing ℓ=0. This proves uniqueness for the linear
+third-coefficient objective. Already at N=9 its positive contact in the
+x coordinate is √3/2. The area optimizer instead has a contact at
+√[(1+√(29/120))/2], as proved in degrees-0-to-14.txt.
+
+In particular δ(U_N)=4/π−c_L=π/(3L²)+O(L⁻⁴), so N²δ(U_N)→12π.
+
+2. Sharp cost at each transition
+
+For an oriented polynomial q define the positive measure
+
+  dμ_N(q)=(N²/π)|cos(3θ)|(1−s(θ)q(θ)) dθ.
+
+Its mass is N²δ(q). Suppose these masses are bounded along a sequence.
+For z∈Z put e_z=−sin(3z). On the scale of a transition write
+F_N(x)=e_z q(z+2πx/N). These functions have subsequential limits locally
+uniformly in the complex plane: |q(a+ib)|≤exp(N|b|) by applying the
+maximum modulus principle to the ordinary polynomial corresponding to
+exp(iNθ)q(θ) on the unit disk, then using conjugation. A limit F is real
+on the real axis, |F|≤1 there, and has exponential type at most 2π.
+On each bounded rescaled interval, the measure becomes in the limit
+
+  12π (|x|−xF(x)) dx.
+
+Littmann's Theorem 1 for the minorant of |x| at type 2π says that
+∫_ℝ(|x|−M(x))dx≥1/6 with a unique equality function M_*. It applies to
+M(x)=xF(x). In the normalization of Carneiro's Lemma 3, take n=δ=1,
+α₁=0 and B₂(0)=1/6. This proves that every weak limit of μ_N assigns
+at least 2π to each z: first integrate on |x|≤R inside any fixed small
+closed neighborhood of z, then let R increase and the neighborhood shrink.
+Compactness permits the simultaneous extraction at all six points.
+
+For U_N the total limiting mass is already 12π, by section 1. Its only
+possible weak limit is μ_*=2π Σ_(z∈Z) δ_z, and equality holds in Littmann's
+inequality at every transition.
+
+3. Global energy and uniform reflection
+
+Use W_j=8/(j²−1), J and the square-wave potential g from contact-deficit.txt.
+Here r=g/cos(3θ), continued at Z, is positive and continuous on the circle.
+On |θ|≤π/6 it equals 2/[c cosθ(cosθ+c)], c=√3/2. In particular its value
+at every z∈Z is r_*=8/(3√3). The exact energy identity is
+
+  N²[J(s)−J(q)] = 2∫r dμ_N(q) − N²J(s−q).
+
+The previous estimates give δ=O(N⁻²) for any area minimizer and
+J(s−q)=O(δ^(3/2)); they also apply to the energy maximizers within the
+dihedral symmetric subspace (the smoothed triangle belongs to it).
+For U_N the explicit δ above gives the same remainder estimate. Write
+q_N for either kind of maximizer. Since U_N is allowed in both problems,
+J(q_N)≥J(U_N). Any weak limit μ of μ_N(q_N) therefore satisfies
+∫r dμ≤∫r dμ_*. Section 2 gives μ≥μ_*, and min r>0 forces μ=μ_*.
+This proves N²δ(q_N)→12π and N²[J(s)−J(q_N)]→24πr_*=64π/√3.
+Multiplication by πw²/64 gives the stated area limit.
+
+Every rescaled subsequential limit now has xF(x)=M_*(x): the six lower
+bounds use the entire limiting mass. The common profile F_*=M_*/x is
+understood by continuity at zero. The convergence is locally uniform
+with all derivatives. Moreover no weighted mass escapes between the scales:
+the limsup of the mass outside the six windows |θ−z|≤2πR/N tends to zero
+as R→∞, since the limiting integrals in the windows increase to 12π.
+These arguments hold for q_N, for U_N, and for a dihedral energy maximizer.
+Consequently for any two such oriented sequences f_N and h_N one has
+
+  ε_N=(1/π)∫|cos(3θ)| |f_N−h_N| dθ=o(N⁻²).
+
+Inside each rescaled window use their common profile. Outside, dominate the
+integrand by the sum of their two deficits and apply the preceding tail bound.
+Subsequence compactness proves uniformity in the choices of maximizers.
+The kernel interpolation in section 3 of contact-deficit.txt applies to
+f_N−h_N, which has zero first coefficients and zero third sine coefficient.
+It bounds the centered support-function distance by Cwε_N. Taking h_N=U_N
+and reflecting about its axis proves the asserted little-o Hausdorff bound.
+
+For the area cost use h_N equal to a dihedral energy maximizer. The Fourier
+pair of f_N−h_N at frequency j has length at most round(j/3) ε_N, by the
+same exponential subtraction as in section 1 of contact-deficit.txt (the
+third cosine pairing is bounded by ε_N). Its total squared coefficients are
+O(√ε_N), by the sublevel-set argument there using |f_N−h_N|≤2. Splitting
+at j=ε_N^(-1/2) gives J(f_N−h_N)=O(ε_N^(3/2))=o(N⁻³), interpreting the
+zero case directly. The first variation in the symmetric subspace gives
+0≤J(f_N)−J(h_N)≤J(f_N−h_N), as in section 4 of contact-deficit.txt.
+
+4. Exact number of transitions for sufficiently large cutoff
+
+Littmann's formula for M_* yields the odd entire function
+
+  F_*(x)=(sin(πx)/π)² [2/x + Σ_(k≥1)((x−k)^(-2)−(x+k)^(-2))].
+
+The apparent singularities are removable. For x>0 every summand in the
+bracket is positive, and the positive integral nodes have value 1.
+Also F_*'(0)=2. Fix R large. The locally uniform C¹ convergence gives
+one simple zero near x=0 and none elsewhere on [−R,R], by strict
+monotonicity in a fixed neighborhood of zero and a positive lower bound
+for |F_*| on the compact complement. All zeros are in these six windows
+for sufficiently large R: if q(θ)=0 at distance ≥2πR/N from Z, the
+Bernstein bound |q'|≤N gives |q|≤1/2 on an interval of length 1/N about θ.
+There |cos(3θ)| is bounded below by a constant times R/N, contradicting
+the uniform bound on the total mass of μ_N when R is large. Therefore the
+six zeros are z+o(1/N), and the slopes there are e_z N/π+o(N).
+
+5. Contact multiplicities of a finite-degree maximizer
+
+Let n≥3 be the highest odd frequency allowed. For a nonconstant feasible
+q let θ_i be all positive contacts q=1 in one full period. The negative
+contacts are precisely their antipodes. Denote by 2r_i the order of the
+zero of 1−q at θ_i, and put d=Σ_i 2r_i. A normalized q is an extreme
+point of the feasible coefficient ball exactly when d≥n−1.
+
+Indeed q±t v are feasible for some t>0 precisely when |v|≤C(1−|q|)
+everywhere. This is equivalent to v vanishing through order 2r_i−1 at
+each θ_i and its antipode, by local Taylor expansion and compactness away
+from the contacts. Such v are multiples of D=∏_i sin(θ−θ_i)^(2r_i);
+D is nonnegative of degree d and π-periodic. The quotient has degree
+at most n−d by Laurent polynomial division. If d≥n−1, an allowed v
+is zero or Dℓ with ℓ a first harmonic; ∫vℓ=∫Dℓ²=0 forces v=0. If
+d<n−1, then d≤n−3. Take ℓ from the four-dimensional real span of the
+first and third harmonics. Requiring Dℓ to have zero first coefficients
+imposes just two homogeneous linear equations. A nonzero choice produces
+a nonzero allowed two-sided perturbation. This also covers no contacts.
+
+The Fourier energy is strictly convex on the allowed frequencies. Thus
+every global maximizer is extreme, since the mean of J(q+tv) and J(q−tv)
+is J(q)+t²J(v). For large N, section 4 gives the complementary upper bound.
+With l positive contacts, the 2l contacts together give at least 2(d−l)
+zeros of q' counted with multiplicity. At most six cyclic gaps have ends
+of opposite sign, by the six-zero theorem. Each other gap contains an
+additional zero of q' by Rolle's theorem. Its degree bound gives
+2d−6≤2n. Thus d can take only n−1, n+1, or n+3 for large N.
+
+These contact restrictions and the unique limiting profile allow a finite
+perturbation of the contact locations. A uniform argument forcing the
+locations of a maximizing polynomial to occur in reflected pairs would
+be needed to deduce exact finite-degree symmetry by this method.
+
+References
+F. Littmann, Entire majorants via Euler–Maclaurin summation, Theorem 1.
+https://doi.org/10.1090/S0002-9947-06-04121-3
+E. Carneiro, Sharp approximations to the Bernoulli periodic functions by
+trigonometric polynomials, Lemma 3 and equation (2.1).
+https://arxiv.org/pdf/0809.4049
+For geometric normalization, compactness and the support kernel estimate,
+see contact-bounds.txt and contact-deficit.txt in this directory.
