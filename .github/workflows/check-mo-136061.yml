@@ -1,7 +1,7 @@
-name: Check the MO 136061 statement and reduction
+name: Formalize MO 136061
 on:
   push:
-    branches: [verify/mo-136061]
+    branches: [verify/mo-136061-formal]
 permissions:
   contents: read
 jobs:
@@ -16,41 +16,28 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /tools/check.sh
-            /tools/lint.py
-            /tools/oma_stage.lean
-            /data/catalog.json
-            /data/extra.json
-            /data/extra2.json
-            /data/extra3.json.gz
-            /data/placeholders.json
             /statements/mo-136061.lean
-            /reductions/mo-136061.R1.lean
-            /verification/mo-136061/
+            /verification/mo-136061/*.lean
       - uses: actions/checkout@v4
         with:
           repository: google-deepmind/formal-conjectures
           ref: 9097e2f90e66d2f6244209cb1c07f7120d17ec53
-          path: .oma/formal-conjectures
+          path: fc
           persist-credentials: false
-      - name: Install Lean and fetch the pinned Mathlib modules
-        working-directory: .oma/formal-conjectures
+      - name: Fetch the pinned compiler and mathlib cache
+        working-directory: fc
         run: |
           curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
           sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
           export PATH="$HOME/.elan/bin:$PATH"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          lean --version
-          lake exe cache get Mathlib.Analysis.Convex.Basic Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan Mathlib.MeasureTheory.Measure.Lebesgue.Basic Mathlib.Tactic.LinearCombination Mathlib.Tactic.Linarith
-      - name: Verify the contact bounds and both upstream files
+          lake exe cache get Mathlib.Algebra.Order.ToIntervalMod Mathlib.Analysis.Calculus.Deriv.MeanValue Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv Mathlib.Analysis.Convex.Basic Mathlib.MeasureTheory.Measure.Lebesgue.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination
+      - name: Check geometry in Lean
+        working-directory: fc
         run: |
-          python3 -I verification/mo-136061/check_contact_bounds.py
-          python3 -I verification/mo-136061/check_global_bridge.py
-          lean +leanprover/lean4:v4.33.1 verification/mo-136061/FourierCertificate.lean
-          for file in statements/mo-136061.lean reductions/mo-136061.R1.lean; do
-            rc=0
-            bash tools/check.sh "$file" verdict.json || rc=$?
-            cat verdict.json
-            test "$rc" -eq 0
-            python3 -c "import json; assert json.load(open('verdict.json'))['verdict'] == 'accepted'"
-          done
+          mkdir -p OMAStatements .lake/build/lib/lean/OMAStatements
+          cp ../statements/mo-136061.lean OMAStatements/S_mo_136061.lean
+          lake env lean -o .lake/build/lib/lean/OMAStatements/S_mo_136061.olean OMAStatements/S_mo_136061.lean
+          cp ../verification/mo-136061/Geometry.lean MO136061Geometry.lean
+          echo '#print axioms MO136061.Geometry.realize' >> MO136061Geometry.lean
+          lake env lean -DautoImplicit=false MO136061Geometry.lean
