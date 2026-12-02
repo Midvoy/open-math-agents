@@ -66,7 +66,7 @@ theorem centeredSupport {w : ℝ} {N : ℕ} {K : Set (ℝ × ℝ)} (hK : Admissi
       · simp [A, B, h0, h1, he, he.neg_one_pow] <;> ring
       · have ho : Odd j := Nat.not_even_iff_odd.mp he
         simp [A, B, h0, h1, he, ho.neg_one_pow] <;> ring
-    have summed := Finset.sum_congr (s := Finset.range (N+1)) rfl (fun j _ => pair j)
+    have summed := Finset.sum_congr (s₁ := Finset.range (N+1)) rfl (fun j _ => pair j)
     simp only [← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_add_distrib,
       Finset.sum_ite_eq', Finset.mem_range, Nat.zero_lt_succ, if_true,
       Nat.lt_succ_iff] at summed
