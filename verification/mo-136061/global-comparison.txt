@@ -1,0 +1,129 @@
+Global reflection symmetry for sufficiently large Fourier cutoffs in MO 136061
+
+Theorem. There is an integer N₀ such that, for every N≥N₀ and every w>0,
+every area minimizer of width w and Fourier cutoff N is dihedrally symmetric.
+Up to rotation and translation its support function is unique. This argument
+does not locate N₀. The finite-degree interval certificates are separate.
+
+1. A comparison valid for an arbitrary admissible competitor
+
+Use the normalization, angular coordinates and Fourier energy J from
+contact-bounds.txt and sharp-symmetry-limit.txt. It suffices to work with
+n=6m+1, the largest allowed odd frequency in the block 6m−3≤N≤6m+2.
+The dihedral subspace is the same throughout the block, and its elements
+have degree at most 6m−3. Fix a maximizer u of J in that subspace, oriented
+with positive third cosine coefficient. For any feasible q with the same
+third-phase convention put v=u−q and d=<u,v>_W. The constant and first
+harmonics of v and its third sine coefficient all vanish. Only the two
+first coefficients and the third sine coefficient will be needed as
+annihilating functionals.
+
+We use the following results of sections 6–7 of sharp-symmetry-limit.txt for
+large n. Set x=cos(3θ), y=x², s=sgn x and Z={x=0}. A real trigonometric
+polynomial F of degree 3m has parity F(θ+π)=(-1)^(3m)F(θ) and satisfies
+
+  F²=W(y),   W(0)=1,   1−su=|x| F² I(y)  (x≠0),   y I(y)≤K/n.
+
+Here K is independent of n and of the oriented symmetric optimizer. Let
+S denote angular quadrature with the algebraic weights of ν spread over
+each full orbit. Its nodes avoid Z and at every node u=s and F=0. Its
+continuous counterpart is ρ dθ, with c x²≤ρ≤C x². Angular orbit averages
+which are polynomials in y of degree ≤m−1 are integrated exactly. The
+first-variation contact formula, including the factor 1/√y converting
+algebraic weights to angular contact masses, gives
+
+  d=S((1−sq)/|x|)≥0.
+
+Define the nonnegative trigonometric polynomial
+
+  H=xv+(K/n)F².
+
+Indeed xv=|x|(su−sq)≥−|x|(1−su)=−yF²I(y). At Z we have H=K/n by
+continuity. H is π-periodic and has angular degree at most 6m+4. Apply
+scalar Fejér–Riesz factorization in exp(2iθ), then multiply the factor by
+exp(−i(3m+2)θ). We obtain H=|P|², where P has degree at most 3m+2 and
+P(θ+π)=(-1)^(3m+2)P(θ). This step uses only feasibility, with no locality
+or contact assumption on q.
+
+Interpolate P/F at Z by ℓ in the complex span of 1, cos(2θ), sin(2θ).
+The ratio is π-periodic there. The three data in a half-circle are at
+equally spaced points for the doubled angle, hence uniquely determine ℓ.
+Each datum has modulus √(K/n), so ||ℓ||∞≤C/√n. Dividing the Laurent
+polynomial P−Fℓ by x gives
+
+  P=Fℓ+xB,    deg B≤3m−1.
+
+Indeed x has just the six simple unit-circle zeros in Z. Similarly
+(|ℓ|²−K/n)/x is a real trigonometric polynomial of degree at most one.
+It changes sign on adding π, so it is a first harmonic a. Expanding
+H=|P|² and dividing by x gives the exact identity
+
+  v = x|B|² + 2F Re(conj(ℓ) B) + F²a.                         (1)
+
+At every quadrature node |B|²=H/y=(1−sq)/|x|. Moreover |B|² has angular
+degree ≤6m−2, and its dihedral average including the antipodal shift is a
+linear combination of cos(6jθ), j≤m−1. These are polynomials of degree j
+in y. Exactness therefore yields the particularly useful normalization
+
+  ∫ρ|B|² dθ=S(|B|²)=d,   ||xB||₂≤C√d.                         (2)
+
+2. Uniform control of the energy
+
+We claim that for every such q
+
+  √J(v) ≤ C n d + η_n √d,           η_n → 0.                   (3)
+
+Use H¹ Fourier duality as in section 7 of sharp-symmetry-limit.txt. For a
+real π-antiperiodic test f of H¹ norm ≤1 let If match f on Z in the span
+of cos θ, sin θ and sin(3θ), and put R=f−If. Then ||R||∞+||R/x||₂≤C.
+Let k be the first harmonic making R−k orthogonal to the first harmonics
+in L²(F² dθ). The Gram matrix is (∫F²/2) times the identity. Since the
+normalized measures F² dθ/∫F² concentrate on Z and |R|≤C sqrt(dist(θ,Z)),
+one has ||k||∞=o(1) uniformly. Thus v pairs with f as with R−k, and
+the F²a term of (1) has zero pairing with R−k.
+
+For the quadratic term, ∫|x| |B|²≤C n ||xB||₂². On |x|≥1/n divide by
+|x|≥1/n. On |x|<1/n use its length O(1/n), together with the polynomial
+bound ||B||∞≤C n^(3/2)||xB||₂. The latter follows by Bernstein's derivative
+inequality on an interval of length c/n where |B| stays at least half of
+its maximum; the integral of x² there is ≥c'/n³. These bounds also apply
+to complex B (or apply the real inequalities to its real and imaginary
+parts). Pairing the quadratic term with bounded R−k costs at most C n d.
+
+For the cross term, pairing with R costs at most
+  2||ℓ||∞ ||F||∞ ||R/x||₂ ||xB||₂ = o(1)√d,
+since ||F||∞=o(√n). Pairing with k uses ∫|FB|≤C√n||xB||₂: on |x|≥1/n
+apply Cauchy–Schwarz and ∫F²/x²≤n²∫F²≤Cn on this subset; on the rest
+use |F|≤C, the length bound and the same Bernstein estimate for B.
+Multiplication by ||k||∞ ||ℓ||∞ again gives o(1)√d. All estimates for F
+are those of section 7, with constants uniform in the symmetric optimizer.
+Taking the supremum over f proves (3).
+
+3. A global optimizer must coincide with the symmetric candidate
+
+Take q to be any unrestricted global optimizer at n, rotated to have
+vanishing third sine coefficient and nonnegative third cosine coefficient.
+The latter is positive for all sufficiently large n. Since J(q)≥J(u),
+expanding J(q)=J(u)−2d+J(v) gives 2d≤J(v). Both q and u have
+J(s−q), J(s−u)=O(n⁻³) by contact-deficit.txt, sections 3–4. Hence
+J(v)=O(n⁻³) by the triangle inequality for the weighted Fourier norm,
+and n√d=O(n^(-1/2)).
+
+If d>0, (3) now implies √2≤C n√d+η_n, which is impossible for all
+sufficiently large n. If d=0, (3) gives J(v)=0. The energy is positive
+definite on the allowed frequencies, so v=0. This proves global
+uniqueness in the chosen frame at n=6m+1. At every smaller cutoff in
+the block u is still feasible. Its energy therefore equals the maximum
+there as well, and every maximizer at the smaller cutoff is a maximizer
+at n. Reconstructing the support function preserves the rotation and
+reflection symmetries. Scaling gives the assertion at every positive width.
+
+The argument compares values throughout the feasible ball. Its remaining
+limitation for the original all-degree question is the threshold in (3)
+and the threshold for the quadrature description of u. Without an upper
+bound for these thresholds that meets the finite certificates, this is
+a cofinite theorem, not a proof for every cutoff.
+
+Factorization reference: M. Dritschel and J. Rovnyak, The operator
+Fejér–Riesz theorem, introduction (classical scalar case).
+https://arxiv.org/abs/0903.3639
