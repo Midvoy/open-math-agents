@@ -3,18 +3,14 @@ import OMAStatements.S_oeis_a395721
 open OMA.S_oeis_a395721 UniqueFactorizationMonoid
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a395721.main := by
-  intro n _ hn
-  have emptyOfOdd (m : ℕ) (hm : Odd m) : candidates m = ∅ := by
-    apply Finset.eq_empty_iff_forall_notMem.mpr
-    intro k hk
-    have h := (Finset.mem_filter.mp hk).2
-    obtain ⟨hkpos, hkdiv, hsucc⟩ := h
-    have liftTwo (t : ℕ) (ht : t ≠ 0) (htwo : 2 ∣ t) : 2 ∣ radical t :=
-      (dvd_radical_iff_of_irreducible (Nat.prime_iff.mp Nat.prime_two).irreducible ht).mpr htwo
-    have parity : 2 ∣ k ∨ 2 ∣ (k + 1) := by omega
-    have hEven : 2 ∣ m := parity.elim
-      (fun he => (liftTwo k (by omega) he).trans hkdiv)
-      (fun he => (liftTwo (k + 1) (by omega) he).trans hsucc)
-    obtain ⟨q, hq⟩ := hm
-    omega
-  simp [a, emptyOfOdd _ hn]
+  intro n _ h
+  dsimp only [a]
+  split <;> try rfl
+  rename_i H
+  obtain ⟨k,hk⟩ := H
+  obtain ⟨hp,a,b⟩ := (Finset.mem_filter.mp hk).2
+  have E (x : ℕ) (hx : x ≠ 0) (d : radical x ∣ squarefreeTerm n) :=
+    mt (fun t => ((dvd_radical_iff_of_irreducible Nat.prime_two hx).2 t).trans d) h.not_two_dvd_nat
+  have := E k (by omega) a
+  have := E _ (by omega) b
+  omega
